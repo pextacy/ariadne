@@ -1,0 +1,165 @@
+{
+  "id": "unittest-deprecated-asserts",
+  "title": "Replace deprecated unittest.TestCase assert aliases with their modern names",
+  "description": "Python 3.12 removed the deprecated unittest.TestCase aliases, so tests that still call them fail with AttributeError. Rename every call: assertEquals/failUnlessEqual -> assertEqual, assertNotEquals/failIfEqual -> assertNotEqual, assertAlmostEquals/failUnlessAlmostEqual -> assertAlmostEqual, assertNotAlmostEquals/failIfAlmostEqual -> assertNotAlmostEqual, assert_/failUnless -> assertTrue, failIf -> assertFalse, failUnlessRaises -> assertRaises, assertRegexpMatches -> assertRegex, assertNotRegexpMatches -> assertNotRegex, assertRaisesRegexp -> assertRaisesRegex and the Python 2 assertItemsEqual -> assertCountEqual. The arguments are unchanged. The renames are whole-file rules on attribute access (`self.assertEquals`, `cls.failIf`, `super().assert_`), so a method defined with an old name is not touched. Files are found through their unittest import (`import unittest`, `from unittest import TestCase`); test classes that only inherit from a project or framework base class (Django TestCase) without importing unittest are not found offline. assertDictContainsSubset has no replacement and must be rewritten by hand (e.g. `self.assertLessEqual(subset.items(), d.items())`).",
+  "source_api": [
+    "unittest.TestCase.assertEquals",
+    "unittest.TestCase.failUnlessEqual",
+    "unittest.TestCase.assertNotEquals",
+    "unittest.TestCase.failIfEqual",
+    "unittest.TestCase.assertAlmostEquals",
+    "unittest.TestCase.failUnlessAlmostEqual",
+    "unittest.TestCase.assertNotAlmostEquals",
+    "unittest.TestCase.failIfAlmostEqual",
+    "unittest.TestCase.assert_",
+    "unittest.TestCase.failUnless",
+    "unittest.TestCase.failIf",
+    "unittest.TestCase.failUnlessRaises",
+    "unittest.TestCase.assertRegexpMatches",
+    "unittest.TestCase.assertNotRegexpMatches",
+    "unittest.TestCase.assertRaisesRegexp",
+    "unittest.TestCase.assertItemsEqual"
+  ],
+  "target_api": [
+    "unittest.TestCase.assertEqual",
+    "unittest.TestCase.assertEqual",
+    "unittest.TestCase.assertNotEqual",
+    "unittest.TestCase.assertNotEqual",
+    "unittest.TestCase.assertAlmostEqual",
+    "unittest.TestCase.assertAlmostEqual",
+    "unittest.TestCase.assertNotAlmostEqual",
+    "unittest.TestCase.assertNotAlmostEqual",
+    "unittest.TestCase.assertTrue",
+    "unittest.TestCase.assertTrue",
+    "unittest.TestCase.assertFalse",
+    "unittest.TestCase.assertRaises",
+    "unittest.TestCase.assertRegex",
+    "unittest.TestCase.assertNotRegex",
+    "unittest.TestCase.assertRaisesRegex",
+    "unittest.TestCase.assertCountEqual"
+  ],
+  "rules": [
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=\\.)assertEquals\\b(?!\\s*=)",
+      "replace": "assertEqual",
+      "note": ".assertEquals -> .assertEqual"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=\\.)failUnlessEqual\\b(?!\\s*=)",
+      "replace": "assertEqual",
+      "note": ".failUnlessEqual -> .assertEqual"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=\\.)assertNotEquals\\b(?!\\s*=)",
+      "replace": "assertNotEqual",
+      "note": ".assertNotEquals -> .assertNotEqual"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=\\.)failIfEqual\\b(?!\\s*=)",
+      "replace": "assertNotEqual",
+      "note": ".failIfEqual -> .assertNotEqual"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=\\.)assertAlmostEquals\\b(?!\\s*=)",
+      "replace": "assertAlmostEqual",
+      "note": ".assertAlmostEquals -> .assertAlmostEqual"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=\\.)failUnlessAlmostEqual\\b(?!\\s*=)",
+      "replace": "assertAlmostEqual",
+      "note": ".failUnlessAlmostEqual -> .assertAlmostEqual"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=\\.)assertNotAlmostEquals\\b(?!\\s*=)",
+      "replace": "assertNotAlmostEqual",
+      "note": ".assertNotAlmostEquals -> .assertNotAlmostEqual"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=\\.)failIfAlmostEqual\\b(?!\\s*=)",
+      "replace": "assertNotAlmostEqual",
+      "note": ".failIfAlmostEqual -> .assertNotAlmostEqual"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=\\.)assert_\\b(?!\\s*=)",
+      "replace": "assertTrue",
+      "note": ".assert_ -> .assertTrue"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=\\.)failUnless\\b(?!\\s*=)",
+      "replace": "assertTrue",
+      "note": ".failUnless -> .assertTrue"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=\\.)failIf\\b(?!\\s*=)",
+      "replace": "assertFalse",
+      "note": ".failIf -> .assertFalse"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=\\.)failUnlessRaises\\b(?!\\s*=)",
+      "replace": "assertRaises",
+      "note": ".failUnlessRaises -> .assertRaises"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=\\.)assertRegexpMatches\\b(?!\\s*=)",
+      "replace": "assertRegex",
+      "note": ".assertRegexpMatches -> .assertRegex"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=\\.)assertNotRegexpMatches\\b(?!\\s*=)",
+      "replace": "assertNotRegex",
+      "note": ".assertNotRegexpMatches -> .assertNotRegex"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=\\.)assertRaisesRegexp\\b(?!\\s*=)",
+      "replace": "assertRaisesRegex",
+      "note": ".assertRaisesRegexp -> .assertRaisesRegex"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=\\.)assertItemsEqual\\b(?!\\s*=)",
+      "replace": "assertCountEqual",
+      "note": ".assertItemsEqual -> .assertCountEqual"
+    }
+  ],
+  "queries": [
+    "self.assertEquals in a unittest TestCase",
+    "self.assertNotEquals or self.failIfEqual",
+    "self.assertAlmostEquals floating point comparison",
+    "self.assert_ or self.failUnless truth check",
+    "self.failIf assertion",
+    "self.assertRegexpMatches or self.assertRaisesRegexp",
+    "class inheriting from unittest.TestCase",
+    "import unittest"
+  ]
+}

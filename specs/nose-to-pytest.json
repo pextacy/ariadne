@@ -1,0 +1,231 @@
+{
+  "id": "nose-to-pytest",
+  "title": "Migrate nose test helpers to pytest and plain assert statements",
+  "description": "nose is unmaintained and does not import on Python 3.10+. Replace nose.tools helpers with plain assert statements (which pytest rewrites to show both sides on failure) and pytest equivalents. Mechanical rewrites (single-line statement calls whose arguments are simple): assert_equal/assert_equals/eq_(a, b[, msg]) -> `assert a == b[, msg]`, assert_not_equal -> `!=`, assert_true/ok_(x[, msg]) -> `assert x[, msg]`, assert_false(x) -> `assert not x`, assert_is/assert_is_not -> `is`/`is not`, assert_is_none/assert_is_not_none -> `is None`/`is not None`, assert_in/assert_not_in -> `in`/`not in`, assert_greater/_equal and assert_less/_equal -> `>`/`>=`/`<`/`<=`, assert_is_instance -> `assert isinstance(a, B)`, assert_raises(E, f, *args) and `with assert_raises(E):` -> pytest.raises, set_trace() -> breakpoint(), @attr('slow') -> @pytest.mark.slow, and nose's SkipTest -> unittest.SkipTest (pytest honours it). A comparison whose arguments contain comparisons, boolean operators, conditional expressions, lambdas or keyword arguments is left alone (the rewrite could change precedence), as are multi-line calls. Once nothing in a file uses a name from a `from nose... import` statement any more, the import is removed. Needs review by hand: @raises(E) -> wrap the test body in `with pytest.raises(E):`; @with_setup(setup, teardown) -> a pytest fixture (yield for teardown) or setup_function/teardown_function; `with assert_raises(E) as cm:` -> `with pytest.raises(E) as excinfo:` and cm.exception -> excinfo.value; assert_raises_regexp(E, pattern) -> pytest.raises(E, match=pattern); assert_almost_equal(a, b) -> `assert round(abs(a - b), 7) == 0` or pytest.approx; @nottest -> `__test__ = False`; @timed(n) -> pytest-timeout; nose generator tests (yield check, arg) -> @pytest.mark.parametrize; setup_module/teardown_module keep working under pytest.",
+  "source_api": [
+    "nose.tools.assert_equal",
+    "nose.tools.assert_equals",
+    "nose.tools.eq_",
+    "nose.tools.assert_not_equal",
+    "nose.tools.assert_not_equals",
+    "nose.tools.assert_true",
+    "nose.tools.ok_",
+    "nose.tools.assert_false",
+    "nose.tools.assert_is",
+    "nose.tools.assert_is_not",
+    "nose.tools.assert_is_none",
+    "nose.tools.assert_is_not_none",
+    "nose.tools.assert_in",
+    "nose.tools.assert_not_in",
+    "nose.tools.assert_is_instance",
+    "nose.tools.assert_not_is_instance",
+    "nose.tools.assert_greater",
+    "nose.tools.assert_greater_equal",
+    "nose.tools.assert_less",
+    "nose.tools.assert_less_equal",
+    "nose.tools.assert_almost_equal",
+    "nose.tools.assert_raises",
+    "nose.tools.assert_raises_regexp",
+    "nose.tools.raises",
+    "nose.tools.with_setup",
+    "nose.tools.istest",
+    "nose.tools.nottest",
+    "nose.tools.timed",
+    "nose.tools.set_trace",
+    "nose.SkipTest",
+    "nose.plugins.skip.SkipTest",
+    "nose.plugins.attrib.attr"
+  ],
+  "target_api": [
+    "operator.eq",
+    "operator.eq",
+    "operator.eq",
+    "operator.ne",
+    "operator.ne",
+    "operator.truth",
+    "operator.truth",
+    "operator.not_",
+    "operator.is_",
+    "operator.is_not",
+    "operator.is_",
+    "operator.is_not",
+    "operator.contains",
+    "operator.contains",
+    "builtins.isinstance",
+    "builtins.isinstance",
+    "operator.gt",
+    "operator.ge",
+    "operator.lt",
+    "operator.le",
+    "pytest.approx",
+    "pytest.raises",
+    "pytest.raises",
+    "pytest.raises",
+    "pytest.fixture",
+    "pytest.mark",
+    "pytest.mark",
+    "pytest.mark",
+    "builtins.breakpoint",
+    "unittest.SkipTest",
+    "unittest.SkipTest",
+    "pytest.mark"
+  ],
+  "rules": [
+    {
+      "scope": "import",
+      "match": "^(\\s*)from[ \\t]+nose(?:\\.plugins\\.skip)?([ \\t]+import[ \\t]+SkipTest(?:[ \\t]+as[ \\t]+\\w+)?[ \\t]*)$",
+      "replace": "\\1from unittest\\2",
+      "note": "from nose[.plugins.skip] import SkipTest -> from unittest import SkipTest (pytest honours it)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])nose\\.(?:plugins\\.skip\\.)?SkipTest\\b",
+      "replace": "unittest.SkipTest",
+      "note": "nose.SkipTest -> unittest.SkipTest"
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*)(?:nose\\.tools\\.)?(?:assert_equals?|eq_)\\((?![^\\n]*(?:[<>=]|\\b(?:and|or|not|in|is|if|else|lambda)\\b))\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)\\s*,\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)(\\s*,\\s*(?:[^,()\\[\\]{}\\n'\"#:=]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)?\\s*\\)([ \\t]*(?:#[^\\n]*)?)$",
+      "replace": "\\1assert \\2 == \\3\\4\\5",
+      "note": "assert_equal(a, b) -> assert a == b"
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*)(?:nose\\.tools\\.)?(?:assert_not_equals?)\\((?![^\\n]*(?:[<>=]|\\b(?:and|or|not|in|is|if|else|lambda)\\b))\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)\\s*,\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)(\\s*,\\s*(?:[^,()\\[\\]{}\\n'\"#:=]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)?\\s*\\)([ \\t]*(?:#[^\\n]*)?)$",
+      "replace": "\\1assert \\2 != \\3\\4\\5",
+      "note": "assert_not_equal(a, b) -> assert a != b"
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*)(?:nose\\.tools\\.)?(?:assert_is_not)\\((?![^\\n]*(?:[<>=]|\\b(?:and|or|not|in|is|if|else|lambda)\\b))\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)\\s*,\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)(\\s*,\\s*(?:[^,()\\[\\]{}\\n'\"#:=]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)?\\s*\\)([ \\t]*(?:#[^\\n]*)?)$",
+      "replace": "\\1assert \\2 is not \\3\\4\\5",
+      "note": "assert_is_not(a, b) -> assert a is not b"
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*)(?:nose\\.tools\\.)?(?:assert_is)\\((?![^\\n]*(?:[<>=]|\\b(?:and|or|not|in|is|if|else|lambda)\\b))\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)\\s*,\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)(\\s*,\\s*(?:[^,()\\[\\]{}\\n'\"#:=]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)?\\s*\\)([ \\t]*(?:#[^\\n]*)?)$",
+      "replace": "\\1assert \\2 is \\3\\4\\5",
+      "note": "assert_is(a, b) -> assert a is b"
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*)(?:nose\\.tools\\.)?(?:assert_not_in)\\((?![^\\n]*(?:[<>=]|\\b(?:and|or|not|in|is|if|else|lambda)\\b))\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)\\s*,\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)(\\s*,\\s*(?:[^,()\\[\\]{}\\n'\"#:=]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)?\\s*\\)([ \\t]*(?:#[^\\n]*)?)$",
+      "replace": "\\1assert \\2 not in \\3\\4\\5",
+      "note": "assert_not_in(a, b) -> assert a not in b"
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*)(?:nose\\.tools\\.)?(?:assert_in)\\((?![^\\n]*(?:[<>=]|\\b(?:and|or|not|in|is|if|else|lambda)\\b))\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)\\s*,\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)(\\s*,\\s*(?:[^,()\\[\\]{}\\n'\"#:=]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)?\\s*\\)([ \\t]*(?:#[^\\n]*)?)$",
+      "replace": "\\1assert \\2 in \\3\\4\\5",
+      "note": "assert_in(a, b) -> assert a in b"
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*)(?:nose\\.tools\\.)?(?:assert_greater_equal)\\((?![^\\n]*(?:[<>=]|\\b(?:and|or|not|in|is|if|else|lambda)\\b))\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)\\s*,\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)(\\s*,\\s*(?:[^,()\\[\\]{}\\n'\"#:=]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)?\\s*\\)([ \\t]*(?:#[^\\n]*)?)$",
+      "replace": "\\1assert \\2 >= \\3\\4\\5",
+      "note": "assert_greater_equal(a, b) -> assert a >= b"
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*)(?:nose\\.tools\\.)?(?:assert_greater)\\((?![^\\n]*(?:[<>=]|\\b(?:and|or|not|in|is|if|else|lambda)\\b))\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)\\s*,\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)(\\s*,\\s*(?:[^,()\\[\\]{}\\n'\"#:=]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)?\\s*\\)([ \\t]*(?:#[^\\n]*)?)$",
+      "replace": "\\1assert \\2 > \\3\\4\\5",
+      "note": "assert_greater(a, b) -> assert a > b"
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*)(?:nose\\.tools\\.)?(?:assert_less_equal)\\((?![^\\n]*(?:[<>=]|\\b(?:and|or|not|in|is|if|else|lambda)\\b))\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)\\s*,\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)(\\s*,\\s*(?:[^,()\\[\\]{}\\n'\"#:=]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)?\\s*\\)([ \\t]*(?:#[^\\n]*)?)$",
+      "replace": "\\1assert \\2 <= \\3\\4\\5",
+      "note": "assert_less_equal(a, b) -> assert a <= b"
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*)(?:nose\\.tools\\.)?(?:assert_less)\\((?![^\\n]*(?:[<>=]|\\b(?:and|or|not|in|is|if|else|lambda)\\b))\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)\\s*,\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)(\\s*,\\s*(?:[^,()\\[\\]{}\\n'\"#:=]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)?\\s*\\)([ \\t]*(?:#[^\\n]*)?)$",
+      "replace": "\\1assert \\2 < \\3\\4\\5",
+      "note": "assert_less(a, b) -> assert a < b"
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*)(?:nose\\.tools\\.)?(?:assert_is_not_none)\\((?![^\\n]*(?:[<>=]|\\b(?:and|or|not|in|is|if|else|lambda)\\b))\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)(\\s*,\\s*(?:[^,()\\[\\]{}\\n'\"#:=]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)?\\s*\\)([ \\t]*(?:#[^\\n]*)?)$",
+      "replace": "\\1assert \\2 is not None\\3\\4",
+      "note": "assert_is_not_none(x) -> assert x is not None"
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*)(?:nose\\.tools\\.)?(?:assert_is_none)\\((?![^\\n]*(?:[<>=]|\\b(?:and|or|not|in|is|if|else|lambda)\\b))\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)(\\s*,\\s*(?:[^,()\\[\\]{}\\n'\"#:=]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)?\\s*\\)([ \\t]*(?:#[^\\n]*)?)$",
+      "replace": "\\1assert \\2 is None\\3\\4",
+      "note": "assert_is_none(x) -> assert x is None"
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*)(?:nose\\.tools\\.)?(?:assert_true|ok_)\\(\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)(\\s*,\\s*(?:[^,()\\[\\]{}\\n'\"#:=]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)?\\s*\\)([ \\t]*(?:#[^\\n]*)?)$",
+      "replace": "\\1assert \\2\\3\\4",
+      "note": "assert_true(x) -> assert x"
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*)(?:nose\\.tools\\.)?(?:assert_false)\\(\\s*([\\w.]+)(\\s*,\\s*(?:[^,()\\[\\]{}\\n'\"#:=]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)?\\s*\\)([ \\t]*(?:#[^\\n]*)?)$",
+      "replace": "\\1assert not \\2\\3\\4",
+      "note": "assert_false(name) -> assert not name"
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*)(?:nose\\.tools\\.)?(?:assert_false)\\(\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)(\\s*,\\s*(?:[^,()\\[\\]{}\\n'\"#:=]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)?\\s*\\)([ \\t]*(?:#[^\\n]*)?)$",
+      "replace": "\\1assert not (\\2)\\3\\4",
+      "note": "assert_false(x) -> assert not (x)"
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*)(?:nose\\.tools\\.)?assert_is_instance\\(\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)\\s*,\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)(\\s*,\\s*(?:[^,()\\[\\]{}\\n'\"#:=]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)?\\s*\\)([ \\t]*(?:#[^\\n]*)?)$",
+      "replace": "\\1assert isinstance(\\2, \\3)\\4\\5",
+      "note": "assert_is_instance(a, B) -> assert isinstance(a, B)"
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*)(?:nose\\.tools\\.)?assert_not_is_instance\\(\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)\\s*,\\s*((?:[^,()\\[\\]{}\\n'\"#:]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)(\\s*,\\s*(?:[^,()\\[\\]{}\\n'\"#:=]|\\([^()\\n]*\\)|\\[[^\\[\\]\\n]*\\]|\\{[^{}\\n]*\\}|'[^'\\n\\\\]*'|\"[^\"\\n\\\\]*\\\")+?)?\\s*\\)([ \\t]*(?:#[^\\n]*)?)$",
+      "replace": "\\1assert not isinstance(\\2, \\3)\\4\\5",
+      "note": "assert_not_is_instance(a, B) -> assert not isinstance(a, B)"
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*)with[ \\t]+(?:nose\\.tools\\.)?assert_raises\\((?![^\\n]*\\bas\\b)",
+      "replace": "\\1with pytest.raises(",
+      "note": "with assert_raises(E): -> with pytest.raises(E):"
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*)(?:nose\\.tools\\.)?assert_raises\\(",
+      "replace": "\\1pytest.raises(",
+      "note": "assert_raises(E, f, *args) -> pytest.raises(E, f, *args)"
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*)(?:nose\\.tools\\.)?set_trace\\(\\s*\\)",
+      "replace": "\\1breakpoint()",
+      "note": "nose.tools.set_trace() -> breakpoint()"
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*)@(?:nose\\.plugins\\.attrib\\.)?attr\\(\\s*(['\"])([A-Za-z_]\\w*)\\2\\s*\\)",
+      "replace": "\\1@pytest.mark.\\3",
+      "note": "@attr('slow') -> @pytest.mark.slow (register the marker in pytest config)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "^[ \\t]*from[ \\t]+nose(?:\\.[\\w.]+)?[ \\t]+import[ \\t]+\\(?\\s*(?:\\w+[ \\t]+as[ \\t]+)?(\\w+)(?:\\s*,\\s*(?:\\w+[ \\t]+as[ \\t]+)?(\\w+))?(?:\\s*,\\s*(?:\\w+[ \\t]+as[ \\t]+)?(\\w+))?(?:\\s*,\\s*(?:\\w+[ \\t]+as[ \\t]+)?(\\w+))?(?:\\s*,\\s*(?:\\w+[ \\t]+as[ \\t]+)?(\\w+))?(?:\\s*,\\s*(?:\\w+[ \\t]+as[ \\t]+)?(\\w+))?(?:\\s*,\\s*(?:\\w+[ \\t]+as[ \\t]+)?(\\w+))?(?:\\s*,\\s*(?:\\w+[ \\t]+as[ \\t]+)?(\\w+))?(?:\\s*,\\s*(?:\\w+[ \\t]+as[ \\t]+)?(\\w+))?(?:\\s*,\\s*(?:\\w+[ \\t]+as[ \\t]+)?(\\w+))?\\s*,?\\s*\\)?[ \\t]*(?:#[^\\n]*)?\\n(?![\\s\\S]*(?<![\\w.])(?:\\1|\\2|\\3|\\4|\\5|\\6|\\7|\\8|\\9|\\10)\\b)",
+      "replace": "",
+      "note": "drop a `from nose... import` (up to 10 names) once nothing in the file uses its names"
+    }
+  ],
+  "queries": [
+    "from nose.tools import assert_equal",
+    "assert_equal(a, b) nose assertion",
+    "assert_true or ok_ truth assertion from nose",
+    "assert_raises from nose.tools",
+    "@raises decorator expecting an exception",
+    "@with_setup setup and teardown functions",
+    "nose SkipTest raised to skip a test",
+    "@attr decorator from nose.plugins.attrib",
+    "import nose"
+  ]
+}

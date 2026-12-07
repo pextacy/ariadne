@@ -1,0 +1,115 @@
+{
+  "id": "pkg-resources-to-importlib",
+  "title": "Migrate pkg_resources (setuptools) to importlib.metadata and importlib.resources",
+  "description": "pkg_resources is deprecated by setuptools (importing it warns, and it is slow: it scans every installed distribution at import time); setuptools>=81 plans its removal and Python 3.12 venvs no longer ship setuptools by default. Replace it with the standard library: version lookups -> importlib.metadata.version(name), DistributionNotFound -> importlib.metadata.PackageNotFoundError, iter_entry_points(group[, name]) -> importlib.metadata.entry_points(group=...[, name=...]) (selection API, Python 3.10+), and package data resource_filename/resource_string/resource_stream/resource_isdir/resource_listdir(pkg, name) -> importlib.resources.files(pkg).joinpath(name) with str()/.read_bytes()/.open('rb')/.is_dir()/.iterdir(). `import pkg_resources` / `from pkg_resources import ...` become `import importlib.metadata` + `import importlib.resources` (kept alongside the old import while unmigrated names remain). SEMANTIC DIFFERENCES, review every site: (1) get_distribution(x) returns a Distribution with .project_name, .location, .requires(); importlib.metadata.distribution(x) has .metadata['Name'], .files, .requires (strings), no .location; only get_distribution(x).version and require('name')[0].version are rewritten mechanically. (2) pkg_resources.require() also resolves and validates the whole dependency tree and raises VersionConflict; importlib.metadata has no resolver (use packaging.requirements to check specifiers): left for review. (3) resource_filename() extracts zipped/egg resources to a cache dir and always returns a real path; str(files(pkg).joinpath(name)) is only a real file path for regular on-disk packages, so use importlib.resources.as_file() where a filesystem path is required from a zip. (4) files() with a plain module (e.g. __name__ of a non-package module) as anchor needs Python 3.12; older versions require a package name. (5) resource_listdir order is unspecified in both. (6) EntryPoint objects differ: .module_name -> .module, .attrs (tuple) -> .attr (str), .dist.project_name -> .dist.name, .resolve() -> .load(); duplicate distributions on sys.path can yield duplicate entry points, which the pkg_resources working set hid. (7) parse_version -> packaging.version.parse (third-party packaging; LegacyVersion is gone, invalid strings raise InvalidVersion) and resource_exists -> (files(pkg) / name).is_file() or .is_dir(): both left for review, as are aliased imports (import pkg_resources as pr) and working_set/Requirement usage.",
+  "source_api": [
+    "pkg_resources.get_distribution",
+    "pkg_resources.require",
+    "pkg_resources.DistributionNotFound",
+    "pkg_resources.iter_entry_points",
+    "pkg_resources.resource_filename",
+    "pkg_resources.resource_string",
+    "pkg_resources.resource_stream",
+    "pkg_resources.resource_isdir",
+    "pkg_resources.resource_listdir",
+    "pkg_resources.resource_exists",
+    "pkg_resources.parse_version"
+  ],
+  "target_api": [
+    "importlib.metadata.version",
+    "importlib.metadata.distribution",
+    "importlib.metadata.PackageNotFoundError",
+    "importlib.metadata.entry_points",
+    "importlib.resources.files",
+    "importlib.resources.files",
+    "importlib.resources.files",
+    "importlib.resources.files",
+    "importlib.resources.files",
+    "importlib.resources.files",
+    "packaging.version.parse"
+  ],
+  "rules": [
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(?:pkg_resources\\.)?get_distribution\\(\\s*((?:[^,()\\n]|\\([^()\\n]*\\))+?)\\s*\\)\\.version\\b",
+      "replace": "importlib.metadata.version(\\1)",
+      "note": "get_distribution(name).version -> importlib.metadata.version(name)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(?:pkg_resources\\.)?require\\(\\s*(['\\\"])([A-Za-z0-9][A-Za-z0-9._-]*)\\1\\s*\\)\\[0\\]\\.version\\b",
+      "replace": "importlib.metadata.version(\\1\\2\\1)",
+      "note": "require('name')[0].version (plain name, no specifier) -> importlib.metadata.version('name')"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(?:pkg_resources\\.)?DistributionNotFound\\b",
+      "replace": "importlib.metadata.PackageNotFoundError",
+      "note": "DistributionNotFound -> importlib.metadata.PackageNotFoundError"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(?:pkg_resources\\.)?iter_entry_points\\(\\s*(?:group\\s*=\\s*)?([^,()\\n]+?)\\s*,\\s*(?:name\\s*=\\s*)?([^,()\\n]+?)\\s*\\)",
+      "replace": "importlib.metadata.entry_points(group=\\1, name=\\2)",
+      "note": "iter_entry_points(group, name) -> importlib.metadata.entry_points(group=..., name=...)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(?:pkg_resources\\.)?iter_entry_points\\(\\s*(?:group\\s*=\\s*)?([^,()\\n]+?)\\s*\\)",
+      "replace": "importlib.metadata.entry_points(group=\\1)",
+      "note": "iter_entry_points(group) -> importlib.metadata.entry_points(group=...)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(?:pkg_resources\\.)?resource_filename\\(\\s*([^,()\\n]+?)\\s*,\\s*((?:[^,()\\n]|\\([^()\\n]*\\))+?)\\s*\\)",
+      "replace": "str(importlib.resources.files(\\1).joinpath(\\2))",
+      "note": "resource_filename(pkg, name) -> str(importlib.resources.files(pkg).joinpath(name)) (on-disk packages)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(?:pkg_resources\\.)?resource_string\\(\\s*([^,()\\n]+?)\\s*,\\s*((?:[^,()\\n]|\\([^()\\n]*\\))+?)\\s*\\)",
+      "replace": "importlib.resources.files(\\1).joinpath(\\2).read_bytes()",
+      "note": "resource_string(pkg, name) -> importlib.resources.files(pkg).joinpath(name).read_bytes()"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(?:pkg_resources\\.)?resource_stream\\(\\s*([^,()\\n]+?)\\s*,\\s*((?:[^,()\\n]|\\([^()\\n]*\\))+?)\\s*\\)",
+      "replace": "importlib.resources.files(\\1).joinpath(\\2).open('rb')",
+      "note": "resource_stream(pkg, name) -> importlib.resources.files(pkg).joinpath(name).open('rb')"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(?:pkg_resources\\.)?resource_isdir\\(\\s*([^,()\\n]+?)\\s*,\\s*((?:[^,()\\n]|\\([^()\\n]*\\))+?)\\s*\\)",
+      "replace": "importlib.resources.files(\\1).joinpath(\\2).is_dir()",
+      "note": "resource_isdir(pkg, name) -> importlib.resources.files(pkg).joinpath(name).is_dir()"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(?:pkg_resources\\.)?resource_listdir\\(\\s*([^,()\\n]+?)\\s*,\\s*((?:[^,()\\n]|\\([^()\\n]*\\))+?)\\s*\\)",
+      "replace": "[p.name for p in importlib.resources.files(\\1).joinpath(\\2).iterdir()]",
+      "note": "resource_listdir(pkg, name) -> names of importlib.resources.files(pkg).joinpath(name).iterdir()"
+    },
+    {
+      "scope": "import",
+      "match": "^([ \\t]*)import[ \\t]+pkg_resources[ \\t]*$",
+      "replace": "\\1import importlib.metadata\\n\\1import importlib.resources",
+      "note": "import pkg_resources -> import importlib.metadata / importlib.resources"
+    },
+    {
+      "scope": "import",
+      "match": "^([ \\t]*)from[ \\t]+pkg_resources[ \\t]+import[ \\t]*(?:\\([^)]*\\)|[^\\n()\\\\*]+)",
+      "replace": "\\1import importlib.metadata\\n\\1import importlib.resources",
+      "note": "from pkg_resources import ... -> import importlib.metadata / importlib.resources (call sites are rewritten to qualified names)"
+    }
+  ],
+  "queries": [
+    "import pkg_resources",
+    "pkg_resources.get_distribution(__name__).version package version lookup",
+    "except pkg_resources.DistributionNotFound fallback version",
+    "pkg_resources.iter_entry_points plugin discovery by entry point group",
+    "pkg_resources.resource_filename path to package data file",
+    "pkg_resources.resource_string / resource_stream reading bundled data",
+    "pkg_resources.require dependency version check",
+    "pkg_resources.parse_version version comparison"
+  ]
+}

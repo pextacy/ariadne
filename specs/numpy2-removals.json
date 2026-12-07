@@ -1,0 +1,578 @@
+{
+  "id": "numpy2-removals",
+  "title": "Replace the NumPy aliases and functions removed in NumPy 2.0",
+  "description": "NumPy 2.0 (NEP 52) removed many aliases from the main namespace; code using them fails with AttributeError on import or first call. Mechanical rewrites for `np.`/`numpy.` names (exact aliases of the replacement): np.float_ -> np.float64, np.complex_/np.cfloat -> np.complex128, np.singlecomplex -> np.complex64, np.longfloat -> np.longdouble, np.longcomplex/np.clongfloat -> np.clongdouble, np.string_ -> np.bytes_, np.unicode_ -> np.str_, np.NaN/np.NAN -> np.nan, np.Inf/np.Infinity/np.PINF/np.infty -> np.inf, np.NINF -> (-np.inf), np.PZERO -> 0.0, np.NZERO -> (-0.0), np.alltrue -> np.all, np.sometrue -> np.any, np.product -> np.prod, np.cumproduct -> np.cumprod, np.row_stack -> np.vstack, np.trapz -> np.trapezoid, np.round_ -> np.round, np.mat -> np.asmatrix, np.byte_bounds -> np.lib.array_utils.byte_bounds; calls: np.cast[T](x) -> np.asarray(x).astype(T), np.in1d(a, b, ...) -> np.isin(a, b, ...).ravel(), np.asfarray(a) -> np.asanyarray(a, dtype=np.float64), np.msort(a) -> np.sort(a, axis=0) (single-line calls without nested parentheses). `from numpy import float_` -> `from numpy import float64 as float_` keeps the old name bound so the usages need no change. Files that branch on np.__version__/NumpyVersion are kept for review (scope=keep). No rule (sites left for review): np.find_common_type (-> np.result_type / np.promote_types), np.safe_eval (-> ast.literal_eval), np.issubclass_ (-> issubclass), np.recfromcsv/recfromtxt (-> np.genfromtxt(..., delimiter=',', names=True, dtype=None)), np.set_string_function (-> np.set_printoptions(formatter=...)), np.deprecate, np.source (-> inspect.getsource), np.who, np.lookfor, np.disp, np.obj2sctype/sctype2char/maximum_sctype/issctype (-> np.dtype(...).type / .char / np.isdtype), np.compare_chararrays (-> np.char.compare_chararrays), np.format_parser (-> np.rec.format_parser), the ndarray methods arr.ptp()/arr.newbyteorder()/arr.itemset() (-> np.ptp(arr), arr.view(arr.dtype.newbyteorder()), arr[idx] = v), np.core.* imports (-> public names; np._core is private), and aliases other than np/numpy. SEMANTIC DIFFERENCES that come with NumPy 2 and are not fixed by these renames: (1) NEP 50 promotion: Python scalars no longer upcast arrays (np.float32(3) + 3.0 stays float32; uint8 array + 300 raises OverflowError instead of upcasting), so numeric results and dtypes can change. (2) The default integer on Windows is now int64. (3) repr of scalars changed (np.float64(1.0) instead of 1.0), which affects doctests and string formatting via repr. (4) copy=False in np.array/asarray now raises when a copy is needed (use copy=None). (5) np.trapezoid exists only in NumPy >= 2.0, so the rewritten code drops NumPy 1.x support; np.isin(...).ravel() returns a new flat array like in1d did. (6) np.cast[T](x) always copied; the rewrite keeps the copy through astype.",
+  "source_api": [
+    "numpy.float_",
+    "numpy.complex_",
+    "numpy.cfloat",
+    "numpy.singlecomplex",
+    "numpy.longfloat",
+    "numpy.longcomplex",
+    "numpy.clongfloat",
+    "numpy.string_",
+    "numpy.unicode_",
+    "numpy.NaN",
+    "numpy.NAN",
+    "numpy.Inf",
+    "numpy.Infinity",
+    "numpy.PINF",
+    "numpy.infty",
+    "numpy.alltrue",
+    "numpy.sometrue",
+    "numpy.product",
+    "numpy.cumproduct",
+    "numpy.row_stack",
+    "numpy.trapz",
+    "numpy.round_",
+    "numpy.mat",
+    "numpy.NINF",
+    "numpy.PZERO",
+    "numpy.NZERO",
+    "numpy.byte_bounds",
+    "numpy.cast",
+    "numpy.in1d",
+    "numpy.asfarray",
+    "numpy.msort",
+    "numpy.find_common_type",
+    "numpy.safe_eval",
+    "numpy.issubclass_",
+    "numpy.recfromcsv",
+    "numpy.recfromtxt",
+    "numpy.set_string_function",
+    "numpy.source",
+    "numpy.disp",
+    "numpy.obj2sctype",
+    "numpy.sctype2char",
+    "numpy.issctype",
+    "numpy.compare_chararrays",
+    "numpy.format_parser",
+    "numpy.tracemalloc_domain"
+  ],
+  "target_api": [
+    "numpy.float64",
+    "numpy.complex128",
+    "numpy.complex128",
+    "numpy.complex64",
+    "numpy.longdouble",
+    "numpy.clongdouble",
+    "numpy.clongdouble",
+    "numpy.bytes_",
+    "numpy.str_",
+    "numpy.nan",
+    "numpy.nan",
+    "numpy.inf",
+    "numpy.inf",
+    "numpy.inf",
+    "numpy.inf",
+    "numpy.all",
+    "numpy.any",
+    "numpy.prod",
+    "numpy.cumprod",
+    "numpy.vstack",
+    "numpy.trapezoid",
+    "numpy.round",
+    "numpy.asmatrix",
+    "numpy.inf",
+    "numpy.float64",
+    "numpy.float64",
+    "numpy.lib.array_utils.byte_bounds",
+    "numpy.asarray",
+    "numpy.isin",
+    "numpy.asanyarray",
+    "numpy.sort",
+    "numpy.result_type",
+    "ast.literal_eval",
+    "builtins.issubclass",
+    "numpy.genfromtxt",
+    "numpy.genfromtxt",
+    "numpy.set_printoptions",
+    "inspect.getsource",
+    "builtins.print",
+    "numpy.dtype",
+    "numpy.dtype",
+    "numpy.isdtype",
+    "numpy.char.compare_chararrays",
+    "numpy.rec.format_parser",
+    "numpy.lib.tracemalloc_domain"
+  ],
+  "rules": [
+    {
+      "scope": "keep",
+      "file_match": "(?<![\\w.])(?:np|numpy)\\.__version__\\b|\\bNumpyVersion\\b",
+      "note": "the file branches on the NumPy version: a 1.x/2.x shim must be reviewed by hand (np.trapezoid only exists in NumPy 2.0+)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.cast\\[([^\\[\\]\\n]+)\\]\\(([^()\\n]*)\\)",
+      "replace": "\\1.asarray(\\3).astype(\\2)",
+      "note": "np.cast[T](x) -> np.asarray(x).astype(T) (astype copies, as cast did)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.in1d\\(([^()\\n]*)\\)",
+      "replace": "\\1.isin(\\2).ravel()",
+      "note": "np.in1d(a, b, ...) -> np.isin(a, b, ...).ravel() (in1d always returned a flat array)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.asfarray\\(([^(),\\n]+)\\)",
+      "replace": "\\1.asanyarray(\\2, dtype=\\1.float64)",
+      "note": "np.asfarray(a) -> np.asanyarray(a, dtype=np.float64)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.msort\\(([^(),\\n]+)\\)",
+      "replace": "\\1.sort(\\2, axis=0)",
+      "note": "np.msort(a) -> np.sort(a, axis=0)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.NINF\\b",
+      "replace": "(-\\1.inf)",
+      "note": "np.NINF -> (-np.inf)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.PZERO\\b",
+      "replace": "0.0",
+      "note": "np.PZERO -> 0.0"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.NZERO\\b",
+      "replace": "(-0.0)",
+      "note": "np.NZERO -> (-0.0)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.byte_bounds\\b",
+      "replace": "\\1.lib.array_utils.byte_bounds",
+      "note": "np.byte_bounds -> np.lib.array_utils.byte_bounds"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.float_\\b",
+      "replace": "\\1.float64",
+      "note": "np.float_ -> np.float64"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.complex_\\b",
+      "replace": "\\1.complex128",
+      "note": "np.complex_ -> np.complex128"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.cfloat\\b",
+      "replace": "\\1.complex128",
+      "note": "np.cfloat -> np.complex128"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.singlecomplex\\b",
+      "replace": "\\1.complex64",
+      "note": "np.singlecomplex -> np.complex64"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.longfloat\\b",
+      "replace": "\\1.longdouble",
+      "note": "np.longfloat -> np.longdouble"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.longcomplex\\b",
+      "replace": "\\1.clongdouble",
+      "note": "np.longcomplex -> np.clongdouble"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.clongfloat\\b",
+      "replace": "\\1.clongdouble",
+      "note": "np.clongfloat -> np.clongdouble"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.string_\\b",
+      "replace": "\\1.bytes_",
+      "note": "np.string_ -> np.bytes_"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.unicode_\\b",
+      "replace": "\\1.str_",
+      "note": "np.unicode_ -> np.str_"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.NaN\\b",
+      "replace": "\\1.nan",
+      "note": "np.NaN -> np.nan"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.NAN\\b",
+      "replace": "\\1.nan",
+      "note": "np.NAN -> np.nan"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.Inf\\b",
+      "replace": "\\1.inf",
+      "note": "np.Inf -> np.inf"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.Infinity\\b",
+      "replace": "\\1.inf",
+      "note": "np.Infinity -> np.inf"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.PINF\\b",
+      "replace": "\\1.inf",
+      "note": "np.PINF -> np.inf"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.infty\\b",
+      "replace": "\\1.inf",
+      "note": "np.infty -> np.inf"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.alltrue\\b",
+      "replace": "\\1.all",
+      "note": "np.alltrue -> np.all"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.sometrue\\b",
+      "replace": "\\1.any",
+      "note": "np.sometrue -> np.any"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.product\\b",
+      "replace": "\\1.prod",
+      "note": "np.product -> np.prod"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.cumproduct\\b",
+      "replace": "\\1.cumprod",
+      "note": "np.cumproduct -> np.cumprod"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.row_stack\\b",
+      "replace": "\\1.vstack",
+      "note": "np.row_stack -> np.vstack"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.trapz\\b",
+      "replace": "\\1.trapezoid",
+      "note": "np.trapz -> np.trapezoid"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.round_\\b",
+      "replace": "\\1.round",
+      "note": "np.round_ -> np.round"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(np|numpy)\\.mat\\b",
+      "replace": "\\1.asmatrix",
+      "note": "np.mat -> np.asmatrix"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])float_\\b(?!\\s+as\\b)",
+      "replace": "\\1float64 as float_",
+      "note": "from numpy import float_ -> import float64 as float_ (the old name stays bound, so its usages keep working)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])float_(\\s+as\\s+\\w+)",
+      "replace": "\\1float64\\2",
+      "note": "from numpy import float_ as x -> import float64 as x"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])complex_\\b(?!\\s+as\\b)",
+      "replace": "\\1complex128 as complex_",
+      "note": "from numpy import complex_ -> import complex128 as complex_ (the old name stays bound, so its usages keep working)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])complex_(\\s+as\\s+\\w+)",
+      "replace": "\\1complex128\\2",
+      "note": "from numpy import complex_ as x -> import complex128 as x"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])cfloat\\b(?!\\s+as\\b)",
+      "replace": "\\1complex128 as cfloat",
+      "note": "from numpy import cfloat -> import complex128 as cfloat (the old name stays bound, so its usages keep working)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])cfloat(\\s+as\\s+\\w+)",
+      "replace": "\\1complex128\\2",
+      "note": "from numpy import cfloat as x -> import complex128 as x"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])singlecomplex\\b(?!\\s+as\\b)",
+      "replace": "\\1complex64 as singlecomplex",
+      "note": "from numpy import singlecomplex -> import complex64 as singlecomplex (the old name stays bound, so its usages keep working)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])singlecomplex(\\s+as\\s+\\w+)",
+      "replace": "\\1complex64\\2",
+      "note": "from numpy import singlecomplex as x -> import complex64 as x"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])longfloat\\b(?!\\s+as\\b)",
+      "replace": "\\1longdouble as longfloat",
+      "note": "from numpy import longfloat -> import longdouble as longfloat (the old name stays bound, so its usages keep working)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])longfloat(\\s+as\\s+\\w+)",
+      "replace": "\\1longdouble\\2",
+      "note": "from numpy import longfloat as x -> import longdouble as x"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])longcomplex\\b(?!\\s+as\\b)",
+      "replace": "\\1clongdouble as longcomplex",
+      "note": "from numpy import longcomplex -> import clongdouble as longcomplex (the old name stays bound, so its usages keep working)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])longcomplex(\\s+as\\s+\\w+)",
+      "replace": "\\1clongdouble\\2",
+      "note": "from numpy import longcomplex as x -> import clongdouble as x"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])clongfloat\\b(?!\\s+as\\b)",
+      "replace": "\\1clongdouble as clongfloat",
+      "note": "from numpy import clongfloat -> import clongdouble as clongfloat (the old name stays bound, so its usages keep working)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])clongfloat(\\s+as\\s+\\w+)",
+      "replace": "\\1clongdouble\\2",
+      "note": "from numpy import clongfloat as x -> import clongdouble as x"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])string_\\b(?!\\s+as\\b)",
+      "replace": "\\1bytes_ as string_",
+      "note": "from numpy import string_ -> import bytes_ as string_ (the old name stays bound, so its usages keep working)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])string_(\\s+as\\s+\\w+)",
+      "replace": "\\1bytes_\\2",
+      "note": "from numpy import string_ as x -> import bytes_ as x"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])unicode_\\b(?!\\s+as\\b)",
+      "replace": "\\1str_ as unicode_",
+      "note": "from numpy import unicode_ -> import str_ as unicode_ (the old name stays bound, so its usages keep working)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])unicode_(\\s+as\\s+\\w+)",
+      "replace": "\\1str_\\2",
+      "note": "from numpy import unicode_ as x -> import str_ as x"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])NaN\\b(?!\\s+as\\b)",
+      "replace": "\\1nan as NaN",
+      "note": "from numpy import NaN -> import nan as NaN (the old name stays bound, so its usages keep working)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])NaN(\\s+as\\s+\\w+)",
+      "replace": "\\1nan\\2",
+      "note": "from numpy import NaN as x -> import nan as x"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])NAN\\b(?!\\s+as\\b)",
+      "replace": "\\1nan as NAN",
+      "note": "from numpy import NAN -> import nan as NAN (the old name stays bound, so its usages keep working)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])NAN(\\s+as\\s+\\w+)",
+      "replace": "\\1nan\\2",
+      "note": "from numpy import NAN as x -> import nan as x"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])Inf\\b(?!\\s+as\\b)",
+      "replace": "\\1inf as Inf",
+      "note": "from numpy import Inf -> import inf as Inf (the old name stays bound, so its usages keep working)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])Inf(\\s+as\\s+\\w+)",
+      "replace": "\\1inf\\2",
+      "note": "from numpy import Inf as x -> import inf as x"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])Infinity\\b(?!\\s+as\\b)",
+      "replace": "\\1inf as Infinity",
+      "note": "from numpy import Infinity -> import inf as Infinity (the old name stays bound, so its usages keep working)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])Infinity(\\s+as\\s+\\w+)",
+      "replace": "\\1inf\\2",
+      "note": "from numpy import Infinity as x -> import inf as x"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])PINF\\b(?!\\s+as\\b)",
+      "replace": "\\1inf as PINF",
+      "note": "from numpy import PINF -> import inf as PINF (the old name stays bound, so its usages keep working)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])PINF(\\s+as\\s+\\w+)",
+      "replace": "\\1inf\\2",
+      "note": "from numpy import PINF as x -> import inf as x"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])infty\\b(?!\\s+as\\b)",
+      "replace": "\\1inf as infty",
+      "note": "from numpy import infty -> import inf as infty (the old name stays bound, so its usages keep working)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])infty(\\s+as\\s+\\w+)",
+      "replace": "\\1inf\\2",
+      "note": "from numpy import infty as x -> import inf as x"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])alltrue\\b(?!\\s+as\\b)",
+      "replace": "\\1all as alltrue",
+      "note": "from numpy import alltrue -> import all as alltrue (the old name stays bound, so its usages keep working)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])alltrue(\\s+as\\s+\\w+)",
+      "replace": "\\1all\\2",
+      "note": "from numpy import alltrue as x -> import all as x"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])sometrue\\b(?!\\s+as\\b)",
+      "replace": "\\1any as sometrue",
+      "note": "from numpy import sometrue -> import any as sometrue (the old name stays bound, so its usages keep working)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])sometrue(\\s+as\\s+\\w+)",
+      "replace": "\\1any\\2",
+      "note": "from numpy import sometrue as x -> import any as x"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])product\\b(?!\\s+as\\b)",
+      "replace": "\\1prod as product",
+      "note": "from numpy import product -> import prod as product (the old name stays bound, so its usages keep working)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])product(\\s+as\\s+\\w+)",
+      "replace": "\\1prod\\2",
+      "note": "from numpy import product as x -> import prod as x"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])cumproduct\\b(?!\\s+as\\b)",
+      "replace": "\\1cumprod as cumproduct",
+      "note": "from numpy import cumproduct -> import cumprod as cumproduct (the old name stays bound, so its usages keep working)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])cumproduct(\\s+as\\s+\\w+)",
+      "replace": "\\1cumprod\\2",
+      "note": "from numpy import cumproduct as x -> import cumprod as x"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])row_stack\\b(?!\\s+as\\b)",
+      "replace": "\\1vstack as row_stack",
+      "note": "from numpy import row_stack -> import vstack as row_stack (the old name stays bound, so its usages keep working)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])row_stack(\\s+as\\s+\\w+)",
+      "replace": "\\1vstack\\2",
+      "note": "from numpy import row_stack as x -> import vstack as x"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])trapz\\b(?!\\s+as\\b)",
+      "replace": "\\1trapezoid as trapz",
+      "note": "from numpy import trapz -> import trapezoid as trapz (the old name stays bound, so its usages keep working)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])trapz(\\s+as\\s+\\w+)",
+      "replace": "\\1trapezoid\\2",
+      "note": "from numpy import trapz as x -> import trapezoid as x"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])round_\\b(?!\\s+as\\b)",
+      "replace": "\\1round as round_",
+      "note": "from numpy import round_ -> import round as round_ (the old name stays bound, so its usages keep working)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])round_(\\s+as\\s+\\w+)",
+      "replace": "\\1round\\2",
+      "note": "from numpy import round_ as x -> import round as x"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])mat\\b(?!\\s+as\\b)",
+      "replace": "\\1asmatrix as mat",
+      "note": "from numpy import mat -> import asmatrix as mat (the old name stays bound, so its usages keep working)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+numpy\\s+import\\b[^;]*?)(?<![\\w.])mat(\\s+as\\s+\\w+)",
+      "replace": "\\1asmatrix\\2",
+      "note": "from numpy import mat as x -> import asmatrix as x"
+    }
+  ],
+  "queries": [
+    "np.float_ np.complex_ dtype alias removed in NumPy 2",
+    "np.NaN np.Inf np.NINF special floating point constants",
+    "np.product np.cumproduct np.alltrue np.sometrue reductions",
+    "np.in1d membership test of array elements",
+    "np.trapz numerical integration trapezoid rule",
+    "np.row_stack stack arrays vertically",
+    "np.cast[dtype](x) convert array dtype",
+    "from numpy import float_, NaN"
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "id": "asyncio-get-event-loop",
+  "title": "Replace deprecated asyncio.get_event_loop() outside a running loop with asyncio.run / get_running_loop",
+  "description": "asyncio.get_event_loop() called when no event loop is running is deprecated: Python 3.10-3.11 warn in some cases, 3.12 emits a DeprecationWarning whenever it has to create a loop, and 3.14 raises RuntimeError ('There is no current event loop') instead of creating one. Inside a coroutine it returns the running loop, and asyncio.get_running_loop() is the documented spelling there. Mechanical rewrites: (a) inside `async def` (the line holds an `await`/`async with`/`async for`, or the call is the first one in the coroutine body, outside nested def/lambda/class) asyncio.get_event_loop() -> asyncio.get_running_loop(), which is exactly equivalent while the coroutine runs; (b) the script entry pattern `loop = asyncio.get_event_loop()` directly followed by `[result =] loop.run_until_complete(main(...))` (and optionally `loop.close()`) -> `[result =] asyncio.run(main(...))`, and the one-liner asyncio.get_event_loop().run_until_complete(main()) -> asyncio.run(main()). (b) is applied only when the file has no other get_event_loop() call, the loop variable is used nowhere else in the file, and the argument is a coroutine call (not gather/ensure_future/create_task/shield or another future, which asyncio.run rejects). Every other get_event_loop() outside a coroutine (loops kept for run_forever, call_soon, add_signal_handler, libraries that call it at import time) needs a decision by hand: `loop = asyncio.new_event_loop(); asyncio.set_event_loop(loop)` keeps the old 'one global loop' behaviour without the deprecation, `with asyncio.Runner() as runner: runner.run(main())` (3.11+) shares one loop across several runs. SEMANTIC DIFFERENCES, review every site: (1) asyncio.run creates a NEW loop and closes it on return: objects bound to a loop created earlier (futures, locks/queues on Python < 3.10, aiohttp sessions or clients built at import time) fail with 'attached to a different loop'. (2) On return asyncio.run cancels every task still pending, finalises async generators and shuts down the default executor; run_until_complete left them alive, so fire-and-forget tasks no longer finish after main(). (3) asyncio.run sets the current loop back to None, so a later get_event_loop() in the same thread raises RuntimeError on 3.12+ instead of returning the old loop. (4) asyncio.run raises RuntimeError when called while another loop is running in the thread (e.g. inside Jupyter); run_until_complete raised too, with a different message. (5) get_running_loop() raises RuntimeError when no loop is running, so a coroutine function that was also called synchronously (never awaited, e.g. via inspect tricks) behaves differently; normal awaited code is unaffected. (6) Event loop policies (asyncio.set_event_loop_policy, e.g. WindowsSelectorEventLoopPolicy or uvloop) are deprecated in 3.14: prefer asyncio.run(main(), loop_factory=...) (3.12+) when you touch these lines.",
+  "source_api": [
+    "asyncio.get_event_loop",
+    "asyncio.events.get_event_loop",
+    "asyncio.AbstractEventLoop.run_until_complete",
+    "asyncio.BaseEventLoop.run_until_complete"
+  ],
+  "target_api": [
+    "asyncio.get_running_loop",
+    "asyncio.get_running_loop",
+    "asyncio.run",
+    "asyncio.run"
+  ],
+  "rules": [
+    {
+      "scope": "line",
+      "match": "(\\bawait\\b[^\\n#]*?)(?<![\\w.])asyncio\\.get_event_loop\\(\\)",
+      "replace": "\\1asyncio.get_running_loop()",
+      "note": "await ... asyncio.get_event_loop() -> asyncio.get_running_loop() (an await proves a running loop)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])asyncio\\.get_event_loop\\(\\)(?=[^\\n#]*\\b(?:await|async[ \\t]+(?:with|for))\\b)",
+      "replace": "asyncio.get_running_loop()",
+      "note": "asyncio.get_event_loop() ... await -> asyncio.get_running_loop() (same line holds an await)"
+    },
+    {
+      "scope": "line",
+      "match": "(\\basync[ \\t]+(?:with|for)\\b[^\\n#]*?)(?<![\\w.])asyncio\\.get_event_loop\\(\\)",
+      "replace": "\\1asyncio.get_running_loop()",
+      "note": "async with/for ... asyncio.get_event_loop() -> asyncio.get_running_loop()"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(^([ \\t]*)async[ \\t]+def\\b[^\\n]*\\n(?:(?:\\2[ \\t]+(?![ \\t]|def\\b|async[ \\t]+def\\b|class\\b|lambda\\b)[^\\n]*|[ \\t]*)\\n)*?\\2[ \\t]+(?![ \\t]|def\\b|async[ \\t]+def\\b|class\\b|lambda\\b)(?:(?!lambda\\b)[^\\n])*?)(?<![\\w.])asyncio\\.get_event_loop\\(\\)",
+      "replace": "\\1asyncio.get_running_loop()",
+      "note": "first asyncio.get_event_loop() in a coroutine body (not in a nested def/lambda/class) -> asyncio.get_running_loop()"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "\\A(?=[\\s\\S]*?^[ \\t]*(\\w+)[ \\t]*=[ \\t]*asyncio\\.get_event_loop\\(\\)[ \\t]*$)(?![\\s\\S]*get_event_loop\\(\\)[\\s\\S]*get_event_loop\\(\\))(?![\\s\\S]*(?<![\\w.])\\1\\b[\\s\\S]*(?<![\\w.])\\1\\b[\\s\\S]*(?<![\\w.])\\1\\b[\\s\\S]*(?<![\\w.])\\1\\b)([\\s\\S]*?^([ \\t]*))\\1[ \\t]*=[ \\t]*asyncio\\.get_event_loop\\(\\)[ \\t]*\\n\\3((?:\\w+(?:[ \\t]*,[ \\t]*\\w+)*[ \\t]*=[ \\t]*)?)\\1\\.run_until_complete\\(((?![\\w.]*\\b(?:gather|ensure_future|shield|wrap_future|create_task|run_in_executor|Future|Task)\\b)[A-Za-z_][\\w.]*\\((?:[^()\\n]|\\((?:[^()\\n]|\\([^()\\n]*\\))*\\))*\\))\\)[ \\t]*\\n\\3\\1\\.close\\(\\)[ \\t]*$",
+      "replace": "\\2\\4asyncio.run(\\5)",
+      "note": "loop = asyncio.get_event_loop(); [x =] loop.run_until_complete(main()); loop.close() -> [x =] asyncio.run(main())"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "\\A(?=[\\s\\S]*?^[ \\t]*(\\w+)[ \\t]*=[ \\t]*asyncio\\.get_event_loop\\(\\)[ \\t]*$)(?![\\s\\S]*get_event_loop\\(\\)[\\s\\S]*get_event_loop\\(\\))(?![\\s\\S]*(?<![\\w.])\\1\\b[\\s\\S]*(?<![\\w.])\\1\\b[\\s\\S]*(?<![\\w.])\\1\\b)([\\s\\S]*?^([ \\t]*))\\1[ \\t]*=[ \\t]*asyncio\\.get_event_loop\\(\\)[ \\t]*\\n\\3((?:\\w+(?:[ \\t]*,[ \\t]*\\w+)*[ \\t]*=[ \\t]*)?)\\1\\.run_until_complete\\(((?![\\w.]*\\b(?:gather|ensure_future|shield|wrap_future|create_task|run_in_executor|Future|Task)\\b)[A-Za-z_][\\w.]*\\((?:[^()\\n]|\\((?:[^()\\n]|\\([^()\\n]*\\))*\\))*\\))\\)[ \\t]*$",
+      "replace": "\\2\\4asyncio.run(\\5)",
+      "note": "loop = asyncio.get_event_loop(); [x =] loop.run_until_complete(main()) -> [x =] asyncio.run(main())"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "\\A(?![\\s\\S]*get_event_loop\\(\\)[\\s\\S]*get_event_loop\\(\\))([\\s\\S]*?)(?<![\\w.])asyncio\\.get_event_loop\\(\\)\\.run_until_complete\\(((?![\\w.]*\\b(?:gather|ensure_future|shield|wrap_future|create_task|run_in_executor|Future|Task)\\b)[A-Za-z_][\\w.]*\\((?:[^()\\n]|\\((?:[^()\\n]|\\([^()\\n]*\\))*\\))*\\))\\)",
+      "replace": "\\1asyncio.run(\\2)",
+      "note": "asyncio.get_event_loop().run_until_complete(main()) -> asyncio.run(main())"
+    }
+  ],
+  "queries": [
+    "asyncio.get_event_loop() outside a coroutine",
+    "loop = asyncio.get_event_loop() then loop.run_until_complete(main())",
+    "asyncio.get_event_loop().run_until_complete(coroutine)",
+    "loop.run_in_executor inside an async def using get_event_loop",
+    "loop.run_forever() event loop created at module import time",
+    "DeprecationWarning: There is no current event loop",
+    "import asyncio",
+    "asyncio.set_event_loop_policy event loop policy"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "name": "libcloud",
+  "repo_url": "https://github.com/apache/libcloud",
+  "path": "workspace/targets/libcloud",
+  "default_branch": "trunk",
+  "sha": "b2e794de7aa46b6e2b2f7b9f6bbb610e23cd53d8",
+  "sha_date": "2026-11-26 15:14:00 +0800",
+  "clone": "git clone --filter=blob:none https://github.com/apache/libcloud.git (full commit history, blobs on demand)",
+  "license": "Apache-2.0",
+  "history": {
+    "commits": 10675,
+    "first_commit": "2009-12-02",
+    "merge_pull_request_commits": 412,
+    "ci_workflows": ".github/workflows: main.yml, install-tests.yml, integration-tests.yml, codeql-analysis.yml, depsreview.yaml, publish_dev_artifact.yml, publish_pricing_to_s3.yml",
+    "issues_prs": "https://github.com/apache/libcloud/pulls and Apache JIRA (LIBCLOUD-*)"
+  },
+  "loc": {
+    "tool": "ariadne loc --repo workspace/targets/libcloud --lang python",
+    "python": {"files": 681, "lines": 253782, "code": 169580, "comment": 10201, "docstring": 43807, "blank": 30194},
+    "python_non_test": {"files": 528, "lines": 186651, "code": 117416},
+    "python_test": {"files": 153, "lines": 67131, "code": 52164},
+    "all_languages": {"files": 3069, "lines": 358655, "code": 268299}
+  },
+  "venv_python": "workspace/venvs/libcloud/bin/python",
+  "venv_setup": "python3.12 -m venv workspace/venvs/libcloud; pip install 'requests>=2.33.0' requests_mock==1.12.1 pytest pytest-xdist pytest-timeout pytest-benchmark fasteners cryptography pyopenssl paramiko; pip install -e workspace/targets/libcloud; cp libcloud/test/secrets.py-dist libcloud/test/secrets.py (dummy test credentials shipped by the repo, git-ignored, as tox.ini does)",
+  "test_command": [
+    "workspace/venvs/libcloud/bin/python",
+    "-m", "pytest", "-q", "-p", "no:cacheprovider",
+    "-n", "8", "--dist", "loadfile", "--timeout", "300",
+    "libcloud/test", "--ignore=libcloud/test/benchmarks"
+  ],
+  "baseline": {
+    "passed": 7042,
+    "failed": 0,
+    "skipped": 17,
+    "subtests_passed": 93,
+    "duration_s": [88.13, 91.12],
+    "runs": 2,
+    "note": "Offline (all HTTP is mocked by libcloud's MockHttp). --dist loadfile keeps each test file on one xdist worker: with the default load distribution two tests were order-flaky (test_cloudfiles download_object_range shares a .temp file across classes; test_response_classes RawResponse) and passed when run alone. libcloud/test/benchmarks (pytest-benchmark timings) is excluded from the gate."
+  },
+  "index_settings": {
+    "index.max_chunk_chars": 1500,
+    "why": "bge-m3 on MPS on a shared Mac: ~0.5 s/chunk at 4000-char chunks (padding dominated); 1500 halves it. Same setting for all demo runs so the index cache is reused."
+  },
+  "pending_migrations": {
+    "tool": "ariadne spec-suggest --repo workspace/targets/libcloud",
+    "simplejson-to-json": {"sites": 247, "files": 43, "ast_truth": 296},
+    "requests-to-httpx": {"sites": 21, "files": 14},
+    "datetime-utcnow": {"sites": 5, "files": 5, "ast_truth": 49},
+    "asyncio-get-event-loop": {"sites": 5, "files": 2, "ast_truth": 7},
+    "imp-to-importlib": {"sites": 1, "files": 1}
+  },
+  "candidates_considered": {
+    "celery/celery": {"python_lines": 136769, "commits": 13585, "applicable_specs": ["requests-to-httpx (11 sites)"]},
+    "getmoto/moto": {"python_lines": 662819, "commits": 11145, "applicable_specs": ["requests-to-httpx (208 sites)", "datetime-utcnow (2 sites)"]},
+    "twisted/twisted": {"python_lines": 398863, "commits": 32318, "applicable_specs": ["asyncio-get-event-loop (2 sites)"]},
+    "apache/libcloud": {"python_lines": 253782, "commits": 10675, "applicable_specs": ["simplejson-to-json", "requests-to-httpx", "datetime-utcnow", "asyncio-get-event-loop", "imp-to-importlib"], "chosen": true}
+  }
+}

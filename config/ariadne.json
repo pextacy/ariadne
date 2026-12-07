@@ -1,0 +1,68 @@
+{
+  "sie": {
+    "base_url": "http://localhost:8080",
+    "mode": "auto",
+    "timeout_s": 120,
+    "models": {
+      "dense": "BAAI/bge-m3",
+      "sparse": "BAAI/bge-m3",
+      "rerank": "Qwen/Qwen3-Reranker-0.6B",
+      "extract": "fastino/gliner2-base-v1",
+      "classify": "knowledgator/gliclass-small-v1.0",
+      "guard": "Qwen/Qwen3Guard-Gen-0.6B"
+    }
+  },
+  "planner": {
+    "model": "claude-opus-5-5",
+    "effort": "high",
+    "max_tokens": 16000
+  },
+  "index": {
+    "languages": ["python"],
+    "max_chunk_chars": 4000,
+    "exclude_dirs": [".git", ".venv", "venv", "node_modules", "__pycache__", "build", "dist", ".tox"]
+  },
+  "search": {
+    "dense_k": 100,
+    "sparse_k": 100,
+    "rrf_k": 60,
+    "rerank_top_n": 60,
+    "rerank_threshold": 0.05
+  },
+  "risk": {
+    "labels": ["low", "medium", "high"],
+    "tags": ["touches-auth", "touches-money", "pure-refactor", "touches-io", "touches-tests"]
+  },
+  "act": {
+    "batch_size": 5,
+    "test_command": ["python", "-m", "pytest", "-x", "-q"],
+    "test_timeout_s": 900,
+    "work_branch_prefix": "ariadne/"
+  },
+  "guard": {
+    "allow": [
+      ["python", "-m", "pytest"],
+      ["pytest"],
+      ["python", "-m", "ruff"],
+      ["ruff"],
+      ["black"],
+      ["git", "status"],
+      ["git", "diff"],
+      ["git", "log"],
+      ["git", "show"],
+      ["git", "rev-parse"],
+      ["git", "stash"],
+      ["git", "checkout", "-b"],
+      ["git", "checkout", "--"],
+      ["git", "switch", "-c"],
+      ["git", "add"],
+      ["git", "ls-files"]
+    ],
+    "deny_patterns": ["rm\\s+-rf", "git\\s+push", "git\\s+reset\\s+--hard", "git\\s+commit", "drop\\s+(table|database)", "curl\\s", "wget\\s", "sudo\\s", "mkfs", ":\\(\\)\\s*\\{"],
+    "guard_model_threshold": 0.5,
+    "env_passthrough": []
+  },
+  "report": {
+    "out_dir": "runs"
+  }
+}

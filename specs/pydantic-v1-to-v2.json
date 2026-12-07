@@ -1,0 +1,300 @@
+{
+  "id": "pydantic-v1-to-v2",
+  "title": "Port pydantic v1 models to the pydantic v2 API",
+  "description": "pydantic 2 renamed most of the BaseModel API and replaced the validator decorators; the v1 names still exist in v2 as deprecated shims (PydanticDeprecatedSince20 warnings) and are removed in v3. Mechanical rewrites, each equal to what the v2 shim does: @validator(...) -> @field_validator(...), @validator(..., pre=True) -> @field_validator(..., mode=\"before\"), allow_reuse= and pre=False dropped; @root_validator(pre=True) -> @model_validator(mode=\"before\"); `from pydantic import validator/root_validator` also imports field_validator/model_validator (the old names stay imported until nothing uses them, remove them with your linter). Whole-file rules in every file that imports pydantic: .dict(...) -> .model_dump(...); .json(<pydantic keyword>=...) -> .model_dump_json(...); .parse_obj(x) / .from_orm(x) -> .model_validate(x); .copy(update=...) -> .model_copy(update=...); Model.construct( -> Model.model_construct(; .update_forward_refs() -> .model_rebuild(); Model.__fields__ -> Model.model_fields, self.__fields__ -> type(self).model_fields, __fields_set__ -> model_fields_set; Field/constr(regex=\"^...\") -> pattern=\"^...\"; an inner `class Config:` whose body is only 1-6 simple `key = literal` settings with a known v2 equivalent -> `model_config = pydantic.ConfigDict(...)` with the v2 key names (orm_mode -> from_attributes, allow_population_by_field_name -> populate_by_name, anystr_* -> str_*, min/max_anystr_length -> str_min/max_length, validate_all -> validate_default, Extra.forbid -> \"forbid\"; `import pydantic` is added when missing). Kept on v1 for a manual port (scope=keep): files using pydantic.v1, validators with each_item= or always=, validators whose signature takes values/field/config/**kwargs, custom root types (__root__ -> RootModel). Left for review without a rule: post @root_validator (v2 mode=\"after\" receives the model instance, not a dict), .json() without a pydantic keyword (could be response.json()), plain .copy() (could be dict.copy), .copy(include=/exclude=), .parse_raw/.parse_file (-> model_validate_json(Path(p).read_text())), .schema()/.schema_json() (-> model_json_schema(), the generated schema differs), parse_obj_as(T, x) -> TypeAdapter(T).validate_python(x), Config blocks with other keys (json_encoders, fields, allow_mutation=False -> frozen=True, underscore_attrs_are_private, getter_dict, smart_union, copy_on_model_validation), Field(regex=) patterns that are not anchored, const=, min_items/max_items (-> min_length/max_length), unique_items, and `import pydantic as pd` aliases. Method renames assume the receiver is a model: a file that imports pydantic and calls .dict(...) on another kind of object must be reviewed. SEMANTIC DIFFERENCES between v1 and v2 (they come with the upgrade, not with the renames): (1) v2 does not coerce as eagerly: int -> str, float with a fraction -> int, and str for bool other than the documented values fail validation. (2) Optional[X] without a default is now required (v1 defaulted it to None). (3) model_dump_json() writes compact JSON (no spaces after , and :), so stored or compared strings change. (4) pattern= is validated by the Rust regex engine: look-arounds and back-references are rejected at class creation (use model_config = ConfigDict(regex_engine='python-re')); v1 regex= was re.match (anchored at the start) while v2 pattern= searches anywhere, which is why only ^-anchored patterns are rewritten. (5) mode=\"before\" model validators receive the raw input, which can be a model instance or arbitrary object rather than a dict. (6) Validators decorated without an explicit @classmethod work because v2 wraps them, but type checkers may want @classmethod added. (7) model_fields maps names to FieldInfo (v1 __fields__ held ModelField with .outer_type_, .required etc.), so code reading those attributes must be ported. (8) model_copy(update=...) does not validate the update, as v1 copy() did not either. (9) from_orm/model_validate on objects needs from_attributes=True.",
+  "source_api": [
+    "pydantic.validator",
+    "pydantic.root_validator",
+    "pydantic.BaseModel.dict",
+    "pydantic.BaseModel.json",
+    "pydantic.BaseModel.parse_obj",
+    "pydantic.BaseModel.parse_raw",
+    "pydantic.BaseModel.from_orm",
+    "pydantic.BaseModel.copy",
+    "pydantic.BaseModel.construct",
+    "pydantic.BaseModel.update_forward_refs",
+    "pydantic.BaseModel.schema",
+    "pydantic.BaseModel.__fields__",
+    "pydantic.BaseModel.__fields_set__",
+    "pydantic.BaseModel.Config",
+    "pydantic.Field.regex",
+    "pydantic.constr.regex",
+    "pydantic.parse_obj_as"
+  ],
+  "target_api": [
+    "pydantic.field_validator",
+    "pydantic.model_validator",
+    "pydantic.BaseModel.model_dump",
+    "pydantic.BaseModel.model_dump_json",
+    "pydantic.BaseModel.model_validate",
+    "pydantic.BaseModel.model_validate_json",
+    "pydantic.BaseModel.model_validate",
+    "pydantic.BaseModel.model_copy",
+    "pydantic.BaseModel.model_construct",
+    "pydantic.BaseModel.model_rebuild",
+    "pydantic.BaseModel.model_json_schema",
+    "pydantic.BaseModel.model_fields",
+    "pydantic.BaseModel.model_fields_set",
+    "pydantic.ConfigDict",
+    "pydantic.Field.pattern",
+    "pydantic.constr.pattern",
+    "pydantic.TypeAdapter.validate_python"
+  ],
+  "rules": [
+    {
+      "scope": "keep",
+      "file_match": "\\bpydantic\\.v1\\b",
+      "note": "the file uses the pydantic.v1 compatibility layer, which has no field_validator/model_dump: port it as a whole"
+    },
+    {
+      "scope": "keep",
+      "file_match": "@(?:pydantic\\.)?validator\\([^)]*\\b(?:each_item|always)\\s*=",
+      "note": "a @validator uses each_item= or always=: v2 has no equivalent flag (validate an inner type with Annotated[..., AfterValidator(f)] / use Field(validate_default=True)), port by hand"
+    },
+    {
+      "scope": "keep",
+      "file_match": "^[ \\t]*def[ \\t]+\\w+[ \\t]*\\([ \\t]*cls[ \\t]*,[ \\t]*\\w+[ \\t]*,[ \\t]*\\*{0,2}(?:values|field|config|kwargs)\\b",
+      "note": "a validator takes values/field/config/**kwargs: v2 passes a ValidationInfo (info.data, info.field_name) instead, so the signature and body must be ported by hand"
+    },
+    {
+      "scope": "keep",
+      "file_match": "\\b__root__\\b",
+      "note": "the model uses a custom root type (__root__): v2 replaces it with pydantic.RootModel, port by hand"
+    },
+    {
+      "scope": "line",
+      "match": "((?<![\\w.])@(?:pydantic\\.)?(?:root_)?validator\\([^()\\n]*?),\\s*allow_reuse\\s*=\\s*(?:True|False)\\b",
+      "replace": "\\1",
+      "note": "drop allow_reuse= (v2 validators have no such argument; reuse no longer raises)"
+    },
+    {
+      "scope": "line",
+      "match": "((?<![\\w.])@(?:pydantic\\.)?validator\\([^()\\n]*?),\\s*pre\\s*=\\s*False\\b",
+      "replace": "\\1",
+      "note": "drop pre=False (the default)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])@(pydantic\\.)?validator\\(([^()\\n]*?),\\s*pre\\s*=\\s*True\\b([^()\\n]*)\\)",
+      "replace": "@\\1field_validator(\\2\\3, mode=\"before\")",
+      "note": "@validator(..., pre=True) -> @field_validator(..., mode=\"before\")"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])@(pydantic\\.)?validator\\(",
+      "replace": "@\\1field_validator(",
+      "note": "@validator(...) -> @field_validator(...) (an after-validator in both versions)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])@(pydantic\\.)?root_validator\\(\\s*pre\\s*=\\s*True\\s*(?:,\\s*skip_on_failure\\s*=\\s*(?:True|False)\\s*)?\\)",
+      "replace": "@\\1model_validator(mode=\"before\")",
+      "note": "@root_validator(pre=True) -> @model_validator(mode=\"before\") (same (cls, values) -> values contract for dict input)"
+    },
+    {
+      "scope": "import",
+      "match": "^([ \\t]*+from[ \\t]++pydantic[ \\t]++import\\b(?![^;]*\\bfield_validator\\b)[^;]*?)(?<![\\w.])validator\\b",
+      "replace": "\\1field_validator, validator",
+      "note": "from pydantic import validator -> also import field_validator (the old name stays until every decorator is converted)"
+    },
+    {
+      "scope": "import",
+      "match": "^([ \\t]*+from[ \\t]++pydantic[ \\t]++import\\b(?![^;]*\\bmodel_validator\\b)[^;]*?)(?<![\\w.])root_validator\\b",
+      "replace": "\\1model_validator, root_validator",
+      "note": "from pydantic import root_validator -> also import model_validator (post root validators stay for review)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=[\\w)\\]]\\.)dict\\(",
+      "replace": "model_dump(",
+      "note": ".dict(...) -> .model_dump(...) (same keyword arguments)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=[\\w)\\]]\\.)json\\((?=\\s*(?:by_alias|exclude_none|exclude_unset|exclude_defaults|include|exclude)\\s*=)",
+      "replace": "model_dump_json(",
+      "note": ".json(by_alias=/exclude_*=/include=/exclude=...) -> .model_dump_json(...) (only calls with a pydantic keyword first, so response.json() is never touched)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=[\\w)\\]]\\.)parse_obj\\(",
+      "replace": "model_validate(",
+      "note": ".parse_obj(data) -> .model_validate(data)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=[\\w)\\]]\\.)from_orm\\(",
+      "replace": "model_validate(",
+      "note": ".from_orm(obj) -> .model_validate(obj) (needs from_attributes=True, which the orm_mode config rewrite provides)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=[\\w)\\]]\\.)copy\\((?=\\s*update\\s*=(?:(?!\\b(?:include|exclude)\\s*=)[^\\n])*$)",
+      "replace": "model_copy(",
+      "note": ".copy(update=...) -> .model_copy(update=...) (calls without include=/exclude=)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<![\\w.])((?:\\w+\\.)*(?:[A-Z]\\w*|cls))\\.construct\\(",
+      "replace": "\\1.model_construct(",
+      "note": "Model.construct(...) -> Model.model_construct(...)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=[\\w)\\]]\\.)update_forward_refs\\(\\)",
+      "replace": "model_rebuild()",
+      "note": "Model.update_forward_refs() -> Model.model_rebuild()"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<![\\w.])self\\.__fields__\\b",
+      "replace": "type(self).model_fields",
+      "note": "self.__fields__ -> type(self).model_fields (instance access is deprecated in v2.11)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<![\\w.])((?:\\w+\\.)*(?:[A-Z]\\w*|cls))\\.__fields__\\b",
+      "replace": "\\1.model_fields",
+      "note": "Model.__fields__ -> Model.model_fields"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=[\\w)\\]]\\.)__fields_set__\\b",
+      "replace": "model_fields_set",
+      "note": "obj.__fields_set__ -> obj.model_fields_set"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "((?<![\\w.])(?:pydantic\\.)?(?:Field|constr)\\([^()\\n]*?\\b)regex(\\s*=\\s*r?[\\\"']\\^)",
+      "replace": "\\1pattern\\2",
+      "note": "Field/constr(regex=\"^...\") -> pattern=\"^...\" (only patterns anchored with ^: v1 used re.match, v2 searches)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "^([ \\t]+)class[ \\t]+Config[ \\t]*:[ \\t]*\\n\\1([ \\t]+)(allow_population_by_field_name|anystr_strip_whitespace|arbitrary_types_allowed|str_strip_whitespace|validate_assignment|max_anystr_length|min_anystr_length|populate_by_name|validate_default|from_attributes|use_enum_values|str_max_length|str_min_length|allow_inf_nan|anystr_lower|anystr_upper|str_to_lower|str_to_upper|validate_all|orm_mode|frozen|extra|title)[ \\t]*=[ \\t]*((?:True|False|None|-?\\d+(?:\\.\\d+)?|\\\"[^\\\"\\\\\\n]*\\\"|'[^'\\\\\\n]*'|(?:pydantic\\.)?Extra\\.(?:allow|ignore|forbid)))[ \\t]*(?=\\n|\\Z)\\n\\1\\2(allow_population_by_field_name|anystr_strip_whitespace|arbitrary_types_allowed|str_strip_whitespace|validate_assignment|max_anystr_length|min_anystr_length|populate_by_name|validate_default|from_attributes|use_enum_values|str_max_length|str_min_length|allow_inf_nan|anystr_lower|anystr_upper|str_to_lower|str_to_upper|validate_all|orm_mode|frozen|extra|title)[ \\t]*=[ \\t]*((?:True|False|None|-?\\d+(?:\\.\\d+)?|\\\"[^\\\"\\\\\\n]*\\\"|'[^'\\\\\\n]*'|(?:pydantic\\.)?Extra\\.(?:allow|ignore|forbid)))[ \\t]*(?=\\n|\\Z)\\n\\1\\2(allow_population_by_field_name|anystr_strip_whitespace|arbitrary_types_allowed|str_strip_whitespace|validate_assignment|max_anystr_length|min_anystr_length|populate_by_name|validate_default|from_attributes|use_enum_values|str_max_length|str_min_length|allow_inf_nan|anystr_lower|anystr_upper|str_to_lower|str_to_upper|validate_all|orm_mode|frozen|extra|title)[ \\t]*=[ \\t]*((?:True|False|None|-?\\d+(?:\\.\\d+)?|\\\"[^\\\"\\\\\\n]*\\\"|'[^'\\\\\\n]*'|(?:pydantic\\.)?Extra\\.(?:allow|ignore|forbid)))[ \\t]*(?=\\n|\\Z)\\n\\1\\2(allow_population_by_field_name|anystr_strip_whitespace|arbitrary_types_allowed|str_strip_whitespace|validate_assignment|max_anystr_length|min_anystr_length|populate_by_name|validate_default|from_attributes|use_enum_values|str_max_length|str_min_length|allow_inf_nan|anystr_lower|anystr_upper|str_to_lower|str_to_upper|validate_all|orm_mode|frozen|extra|title)[ \\t]*=[ \\t]*((?:True|False|None|-?\\d+(?:\\.\\d+)?|\\\"[^\\\"\\\\\\n]*\\\"|'[^'\\\\\\n]*'|(?:pydantic\\.)?Extra\\.(?:allow|ignore|forbid)))[ \\t]*(?=\\n|\\Z)\\n\\1\\2(allow_population_by_field_name|anystr_strip_whitespace|arbitrary_types_allowed|str_strip_whitespace|validate_assignment|max_anystr_length|min_anystr_length|populate_by_name|validate_default|from_attributes|use_enum_values|str_max_length|str_min_length|allow_inf_nan|anystr_lower|anystr_upper|str_to_lower|str_to_upper|validate_all|orm_mode|frozen|extra|title)[ \\t]*=[ \\t]*((?:True|False|None|-?\\d+(?:\\.\\d+)?|\\\"[^\\\"\\\\\\n]*\\\"|'[^'\\\\\\n]*'|(?:pydantic\\.)?Extra\\.(?:allow|ignore|forbid)))[ \\t]*(?=\\n|\\Z)\\n\\1\\2(allow_population_by_field_name|anystr_strip_whitespace|arbitrary_types_allowed|str_strip_whitespace|validate_assignment|max_anystr_length|min_anystr_length|populate_by_name|validate_default|from_attributes|use_enum_values|str_max_length|str_min_length|allow_inf_nan|anystr_lower|anystr_upper|str_to_lower|str_to_upper|validate_all|orm_mode|frozen|extra|title)[ \\t]*=[ \\t]*((?:True|False|None|-?\\d+(?:\\.\\d+)?|\\\"[^\\\"\\\\\\n]*\\\"|'[^'\\\\\\n]*'|(?:pydantic\\.)?Extra\\.(?:allow|ignore|forbid)))[ \\t]*(?=\\n|\\Z)(?!(?:\\n[ \\t]*)*\\n\\1[ \\t]+\\S)",
+      "replace": "\\1model_config = pydantic.ConfigDict(\\3=\\4, \\5=\\6, \\7=\\8, \\9=\\10, \\11=\\12, \\13=\\14)",
+      "note": "class Config with 6 simple setting(s) -> model_config = pydantic.ConfigDict(...)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "^([ \\t]+)class[ \\t]+Config[ \\t]*:[ \\t]*\\n\\1([ \\t]+)(allow_population_by_field_name|anystr_strip_whitespace|arbitrary_types_allowed|str_strip_whitespace|validate_assignment|max_anystr_length|min_anystr_length|populate_by_name|validate_default|from_attributes|use_enum_values|str_max_length|str_min_length|allow_inf_nan|anystr_lower|anystr_upper|str_to_lower|str_to_upper|validate_all|orm_mode|frozen|extra|title)[ \\t]*=[ \\t]*((?:True|False|None|-?\\d+(?:\\.\\d+)?|\\\"[^\\\"\\\\\\n]*\\\"|'[^'\\\\\\n]*'|(?:pydantic\\.)?Extra\\.(?:allow|ignore|forbid)))[ \\t]*(?=\\n|\\Z)\\n\\1\\2(allow_population_by_field_name|anystr_strip_whitespace|arbitrary_types_allowed|str_strip_whitespace|validate_assignment|max_anystr_length|min_anystr_length|populate_by_name|validate_default|from_attributes|use_enum_values|str_max_length|str_min_length|allow_inf_nan|anystr_lower|anystr_upper|str_to_lower|str_to_upper|validate_all|orm_mode|frozen|extra|title)[ \\t]*=[ \\t]*((?:True|False|None|-?\\d+(?:\\.\\d+)?|\\\"[^\\\"\\\\\\n]*\\\"|'[^'\\\\\\n]*'|(?:pydantic\\.)?Extra\\.(?:allow|ignore|forbid)))[ \\t]*(?=\\n|\\Z)\\n\\1\\2(allow_population_by_field_name|anystr_strip_whitespace|arbitrary_types_allowed|str_strip_whitespace|validate_assignment|max_anystr_length|min_anystr_length|populate_by_name|validate_default|from_attributes|use_enum_values|str_max_length|str_min_length|allow_inf_nan|anystr_lower|anystr_upper|str_to_lower|str_to_upper|validate_all|orm_mode|frozen|extra|title)[ \\t]*=[ \\t]*((?:True|False|None|-?\\d+(?:\\.\\d+)?|\\\"[^\\\"\\\\\\n]*\\\"|'[^'\\\\\\n]*'|(?:pydantic\\.)?Extra\\.(?:allow|ignore|forbid)))[ \\t]*(?=\\n|\\Z)\\n\\1\\2(allow_population_by_field_name|anystr_strip_whitespace|arbitrary_types_allowed|str_strip_whitespace|validate_assignment|max_anystr_length|min_anystr_length|populate_by_name|validate_default|from_attributes|use_enum_values|str_max_length|str_min_length|allow_inf_nan|anystr_lower|anystr_upper|str_to_lower|str_to_upper|validate_all|orm_mode|frozen|extra|title)[ \\t]*=[ \\t]*((?:True|False|None|-?\\d+(?:\\.\\d+)?|\\\"[^\\\"\\\\\\n]*\\\"|'[^'\\\\\\n]*'|(?:pydantic\\.)?Extra\\.(?:allow|ignore|forbid)))[ \\t]*(?=\\n|\\Z)\\n\\1\\2(allow_population_by_field_name|anystr_strip_whitespace|arbitrary_types_allowed|str_strip_whitespace|validate_assignment|max_anystr_length|min_anystr_length|populate_by_name|validate_default|from_attributes|use_enum_values|str_max_length|str_min_length|allow_inf_nan|anystr_lower|anystr_upper|str_to_lower|str_to_upper|validate_all|orm_mode|frozen|extra|title)[ \\t]*=[ \\t]*((?:True|False|None|-?\\d+(?:\\.\\d+)?|\\\"[^\\\"\\\\\\n]*\\\"|'[^'\\\\\\n]*'|(?:pydantic\\.)?Extra\\.(?:allow|ignore|forbid)))[ \\t]*(?=\\n|\\Z)(?!(?:\\n[ \\t]*)*\\n\\1[ \\t]+\\S)",
+      "replace": "\\1model_config = pydantic.ConfigDict(\\3=\\4, \\5=\\6, \\7=\\8, \\9=\\10, \\11=\\12)",
+      "note": "class Config with 5 simple setting(s) -> model_config = pydantic.ConfigDict(...)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "^([ \\t]+)class[ \\t]+Config[ \\t]*:[ \\t]*\\n\\1([ \\t]+)(allow_population_by_field_name|anystr_strip_whitespace|arbitrary_types_allowed|str_strip_whitespace|validate_assignment|max_anystr_length|min_anystr_length|populate_by_name|validate_default|from_attributes|use_enum_values|str_max_length|str_min_length|allow_inf_nan|anystr_lower|anystr_upper|str_to_lower|str_to_upper|validate_all|orm_mode|frozen|extra|title)[ \\t]*=[ \\t]*((?:True|False|None|-?\\d+(?:\\.\\d+)?|\\\"[^\\\"\\\\\\n]*\\\"|'[^'\\\\\\n]*'|(?:pydantic\\.)?Extra\\.(?:allow|ignore|forbid)))[ \\t]*(?=\\n|\\Z)\\n\\1\\2(allow_population_by_field_name|anystr_strip_whitespace|arbitrary_types_allowed|str_strip_whitespace|validate_assignment|max_anystr_length|min_anystr_length|populate_by_name|validate_default|from_attributes|use_enum_values|str_max_length|str_min_length|allow_inf_nan|anystr_lower|anystr_upper|str_to_lower|str_to_upper|validate_all|orm_mode|frozen|extra|title)[ \\t]*=[ \\t]*((?:True|False|None|-?\\d+(?:\\.\\d+)?|\\\"[^\\\"\\\\\\n]*\\\"|'[^'\\\\\\n]*'|(?:pydantic\\.)?Extra\\.(?:allow|ignore|forbid)))[ \\t]*(?=\\n|\\Z)\\n\\1\\2(allow_population_by_field_name|anystr_strip_whitespace|arbitrary_types_allowed|str_strip_whitespace|validate_assignment|max_anystr_length|min_anystr_length|populate_by_name|validate_default|from_attributes|use_enum_values|str_max_length|str_min_length|allow_inf_nan|anystr_lower|anystr_upper|str_to_lower|str_to_upper|validate_all|orm_mode|frozen|extra|title)[ \\t]*=[ \\t]*((?:True|False|None|-?\\d+(?:\\.\\d+)?|\\\"[^\\\"\\\\\\n]*\\\"|'[^'\\\\\\n]*'|(?:pydantic\\.)?Extra\\.(?:allow|ignore|forbid)))[ \\t]*(?=\\n|\\Z)\\n\\1\\2(allow_population_by_field_name|anystr_strip_whitespace|arbitrary_types_allowed|str_strip_whitespace|validate_assignment|max_anystr_length|min_anystr_length|populate_by_name|validate_default|from_attributes|use_enum_values|str_max_length|str_min_length|allow_inf_nan|anystr_lower|anystr_upper|str_to_lower|str_to_upper|validate_all|orm_mode|frozen|extra|title)[ \\t]*=[ \\t]*((?:True|False|None|-?\\d+(?:\\.\\d+)?|\\\"[^\\\"\\\\\\n]*\\\"|'[^'\\\\\\n]*'|(?:pydantic\\.)?Extra\\.(?:allow|ignore|forbid)))[ \\t]*(?=\\n|\\Z)(?!(?:\\n[ \\t]*)*\\n\\1[ \\t]+\\S)",
+      "replace": "\\1model_config = pydantic.ConfigDict(\\3=\\4, \\5=\\6, \\7=\\8, \\9=\\10)",
+      "note": "class Config with 4 simple setting(s) -> model_config = pydantic.ConfigDict(...)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "^([ \\t]+)class[ \\t]+Config[ \\t]*:[ \\t]*\\n\\1([ \\t]+)(allow_population_by_field_name|anystr_strip_whitespace|arbitrary_types_allowed|str_strip_whitespace|validate_assignment|max_anystr_length|min_anystr_length|populate_by_name|validate_default|from_attributes|use_enum_values|str_max_length|str_min_length|allow_inf_nan|anystr_lower|anystr_upper|str_to_lower|str_to_upper|validate_all|orm_mode|frozen|extra|title)[ \\t]*=[ \\t]*((?:True|False|None|-?\\d+(?:\\.\\d+)?|\\\"[^\\\"\\\\\\n]*\\\"|'[^'\\\\\\n]*'|(?:pydantic\\.)?Extra\\.(?:allow|ignore|forbid)))[ \\t]*(?=\\n|\\Z)\\n\\1\\2(allow_population_by_field_name|anystr_strip_whitespace|arbitrary_types_allowed|str_strip_whitespace|validate_assignment|max_anystr_length|min_anystr_length|populate_by_name|validate_default|from_attributes|use_enum_values|str_max_length|str_min_length|allow_inf_nan|anystr_lower|anystr_upper|str_to_lower|str_to_upper|validate_all|orm_mode|frozen|extra|title)[ \\t]*=[ \\t]*((?:True|False|None|-?\\d+(?:\\.\\d+)?|\\\"[^\\\"\\\\\\n]*\\\"|'[^'\\\\\\n]*'|(?:pydantic\\.)?Extra\\.(?:allow|ignore|forbid)))[ \\t]*(?=\\n|\\Z)\\n\\1\\2(allow_population_by_field_name|anystr_strip_whitespace|arbitrary_types_allowed|str_strip_whitespace|validate_assignment|max_anystr_length|min_anystr_length|populate_by_name|validate_default|from_attributes|use_enum_values|str_max_length|str_min_length|allow_inf_nan|anystr_lower|anystr_upper|str_to_lower|str_to_upper|validate_all|orm_mode|frozen|extra|title)[ \\t]*=[ \\t]*((?:True|False|None|-?\\d+(?:\\.\\d+)?|\\\"[^\\\"\\\\\\n]*\\\"|'[^'\\\\\\n]*'|(?:pydantic\\.)?Extra\\.(?:allow|ignore|forbid)))[ \\t]*(?=\\n|\\Z)(?!(?:\\n[ \\t]*)*\\n\\1[ \\t]+\\S)",
+      "replace": "\\1model_config = pydantic.ConfigDict(\\3=\\4, \\5=\\6, \\7=\\8)",
+      "note": "class Config with 3 simple setting(s) -> model_config = pydantic.ConfigDict(...)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "^([ \\t]+)class[ \\t]+Config[ \\t]*:[ \\t]*\\n\\1([ \\t]+)(allow_population_by_field_name|anystr_strip_whitespace|arbitrary_types_allowed|str_strip_whitespace|validate_assignment|max_anystr_length|min_anystr_length|populate_by_name|validate_default|from_attributes|use_enum_values|str_max_length|str_min_length|allow_inf_nan|anystr_lower|anystr_upper|str_to_lower|str_to_upper|validate_all|orm_mode|frozen|extra|title)[ \\t]*=[ \\t]*((?:True|False|None|-?\\d+(?:\\.\\d+)?|\\\"[^\\\"\\\\\\n]*\\\"|'[^'\\\\\\n]*'|(?:pydantic\\.)?Extra\\.(?:allow|ignore|forbid)))[ \\t]*(?=\\n|\\Z)\\n\\1\\2(allow_population_by_field_name|anystr_strip_whitespace|arbitrary_types_allowed|str_strip_whitespace|validate_assignment|max_anystr_length|min_anystr_length|populate_by_name|validate_default|from_attributes|use_enum_values|str_max_length|str_min_length|allow_inf_nan|anystr_lower|anystr_upper|str_to_lower|str_to_upper|validate_all|orm_mode|frozen|extra|title)[ \\t]*=[ \\t]*((?:True|False|None|-?\\d+(?:\\.\\d+)?|\\\"[^\\\"\\\\\\n]*\\\"|'[^'\\\\\\n]*'|(?:pydantic\\.)?Extra\\.(?:allow|ignore|forbid)))[ \\t]*(?=\\n|\\Z)(?!(?:\\n[ \\t]*)*\\n\\1[ \\t]+\\S)",
+      "replace": "\\1model_config = pydantic.ConfigDict(\\3=\\4, \\5=\\6)",
+      "note": "class Config with 2 simple setting(s) -> model_config = pydantic.ConfigDict(...)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "^([ \\t]+)class[ \\t]+Config[ \\t]*:[ \\t]*\\n\\1([ \\t]+)(allow_population_by_field_name|anystr_strip_whitespace|arbitrary_types_allowed|str_strip_whitespace|validate_assignment|max_anystr_length|min_anystr_length|populate_by_name|validate_default|from_attributes|use_enum_values|str_max_length|str_min_length|allow_inf_nan|anystr_lower|anystr_upper|str_to_lower|str_to_upper|validate_all|orm_mode|frozen|extra|title)[ \\t]*=[ \\t]*((?:True|False|None|-?\\d+(?:\\.\\d+)?|\\\"[^\\\"\\\\\\n]*\\\"|'[^'\\\\\\n]*'|(?:pydantic\\.)?Extra\\.(?:allow|ignore|forbid)))[ \\t]*(?=\\n|\\Z)(?!(?:\\n[ \\t]*)*\\n\\1[ \\t]+\\S)",
+      "replace": "\\1model_config = pydantic.ConfigDict(\\3=\\4)",
+      "note": "class Config with 1 simple setting(s) -> model_config = pydantic.ConfigDict(...)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "^([ \\t]*model_config = pydantic\\.ConfigDict\\([^\\n]*?)\\borm_mode=",
+      "replace": "\\1from_attributes=",
+      "note": "config key orm_mode -> from_attributes"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "^([ \\t]*model_config = pydantic\\.ConfigDict\\([^\\n]*?)\\ballow_population_by_field_name=",
+      "replace": "\\1populate_by_name=",
+      "note": "config key allow_population_by_field_name -> populate_by_name"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "^([ \\t]*model_config = pydantic\\.ConfigDict\\([^\\n]*?)\\banystr_strip_whitespace=",
+      "replace": "\\1str_strip_whitespace=",
+      "note": "config key anystr_strip_whitespace -> str_strip_whitespace"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "^([ \\t]*model_config = pydantic\\.ConfigDict\\([^\\n]*?)\\banystr_lower=",
+      "replace": "\\1str_to_lower=",
+      "note": "config key anystr_lower -> str_to_lower"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "^([ \\t]*model_config = pydantic\\.ConfigDict\\([^\\n]*?)\\banystr_upper=",
+      "replace": "\\1str_to_upper=",
+      "note": "config key anystr_upper -> str_to_upper"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "^([ \\t]*model_config = pydantic\\.ConfigDict\\([^\\n]*?)\\bmin_anystr_length=",
+      "replace": "\\1str_min_length=",
+      "note": "config key min_anystr_length -> str_min_length"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "^([ \\t]*model_config = pydantic\\.ConfigDict\\([^\\n]*?)\\bmax_anystr_length=",
+      "replace": "\\1str_max_length=",
+      "note": "config key max_anystr_length -> str_max_length"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "^([ \\t]*model_config = pydantic\\.ConfigDict\\([^\\n]*?)\\bvalidate_all=",
+      "replace": "\\1validate_default=",
+      "note": "config key validate_all -> validate_default"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "^([ \\t]*model_config = pydantic\\.ConfigDict\\([^\\n]*?)(?<![\\w.])(?:pydantic\\.)?Extra\\.(allow|ignore|forbid)\\b",
+      "replace": "\\1\"\\2\"",
+      "note": "Extra.forbid -> \"forbid\" (v2 takes the plain string)"
+    }
+  ],
+  "queries": [
+    "@validator decorator on a pydantic BaseModel field",
+    "@root_validator(pre=True) model level validation",
+    "model.dict() serialise pydantic model to dict",
+    "Model.parse_obj(data) build a model from a dict",
+    "class Config: orm_mode = True inside a BaseModel",
+    "Field(..., regex=...) constrained string field",
+    "Model.from_orm(row) ORM object to pydantic model",
+    "model.copy(update=...) and Model.__fields__ introspection",
+    "from pydantic import BaseModel, validator"
+  ]
+}

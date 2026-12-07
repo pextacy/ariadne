@@ -1,0 +1,97 @@
+{
+  "id": "simplejson-to-json",
+  "title": "Replace simplejson with the standard library json module",
+  "description": "Drop the simplejson dependency in favour of the stdlib json module, which has the same API for dumps/loads/dump/load, JSONEncoder, JSONDecoder and JSONDecodeError (a ValueError subclass in both). simplejson.errors.JSONDecodeError and simplejson.scanner.JSONDecodeError map to json.JSONDecodeError, simplejson.OrderedDict to collections.OrderedDict, and loads(..., use_decimal=True) to loads(..., parse_float=decimal.Decimal). `import simplejson as json` becomes `import json`, so code that already calls json.* through the alias needs no other change. Calls that pass simplejson-only keywords (use_decimal on dumps, namedtuple_as_object, tuple_as_array, bigint_as_string, item_sort_key, for_json, ignore_nan, iterable_as_array, int_as_string_bitcount, encoding) are left for review: json raises TypeError on them. Differences to check by hand: simplejson.dumps serialises Decimal by default (json raises TypeError) and namedtuples as objects (json writes arrays).",
+  "source_api": [
+    "simplejson.dumps",
+    "simplejson.loads",
+    "simplejson.dump",
+    "simplejson.load",
+    "simplejson.JSONDecodeError",
+    "simplejson.errors.JSONDecodeError",
+    "simplejson.scanner.JSONDecodeError",
+    "simplejson.JSONEncoder",
+    "simplejson.JSONDecoder",
+    "simplejson.OrderedDict",
+    "simplejson.Decimal"
+  ],
+  "target_api": [
+    "json.dumps",
+    "json.loads",
+    "json.dump",
+    "json.load",
+    "json.JSONDecodeError",
+    "json.JSONDecodeError",
+    "json.JSONDecodeError",
+    "json.JSONEncoder",
+    "json.JSONDecoder",
+    "collections.OrderedDict",
+    "decimal.Decimal"
+  ],
+  "rules": [
+    {
+      "scope": "line",
+      "match": "\\bsimplejson\\.(loads|load)\\(([^()\\n]*?),\\s*use_decimal\\s*=\\s*True\\s*\\)",
+      "replace": "json.\\1(\\2, parse_float=decimal.Decimal)",
+      "note": "simplejson.loads(s, use_decimal=True) -> json.loads(s, parse_float=decimal.Decimal)"
+    },
+    {
+      "scope": "line",
+      "match": "\\bsimplejson\\.(dumps|loads|dump|load)\\((?![^)]*\\b(?:use_decimal|namedtuple_as_object|tuple_as_array|bigint_as_string|item_sort_key|for_json|ignore_nan|iterable_as_array|int_as_string_bitcount|encoding)\\s*=)",
+      "replace": "json.\\1(",
+      "note": "simplejson.<fn>( -> json.<fn>( (calls passing simplejson-only keywords are left for review)"
+    },
+    {
+      "scope": "line",
+      "match": "\\bsimplejson\\.(?:errors\\.|scanner\\.)?JSONDecodeError\\b",
+      "replace": "json.JSONDecodeError",
+      "note": "simplejson JSONDecodeError -> json.JSONDecodeError (both subclass ValueError)"
+    },
+    {
+      "scope": "line",
+      "match": "\\bsimplejson\\.(JSONEncoder|JSONDecoder)\\b",
+      "replace": "json.\\1",
+      "note": "simplejson.JSONEncoder/JSONDecoder -> json.JSONEncoder/JSONDecoder"
+    },
+    {
+      "scope": "line",
+      "match": "\\bsimplejson\\.OrderedDict\\b",
+      "replace": "collections.OrderedDict",
+      "note": "simplejson.OrderedDict -> collections.OrderedDict"
+    },
+    {
+      "scope": "line",
+      "match": "\\bsimplejson\\.Decimal\\b",
+      "replace": "decimal.Decimal",
+      "note": "simplejson.Decimal (re-exported from decimal) -> decimal.Decimal"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)import\\s+simplejson\\s+as\\s+json[ \\t]*$",
+      "replace": "\\1import json",
+      "note": "import simplejson as json -> import json"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)import\\s+simplejson(\\s+as\\s+\\w+)?[ \\t]*$",
+      "replace": "\\1import json\\2",
+      "note": "import simplejson [as X] -> import json [as X]"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+simplejson(?:\\.errors|\\.scanner)?\\s+import\\s+(?=\\(?\\s*(?:dumps|loads|dump|load|JSONDecodeError|JSONEncoder|JSONDecoder)(?:\\s+as\\s+\\w+)?(?:\\s*,\\s*(?:dumps|loads|dump|load|JSONDecodeError|JSONEncoder|JSONDecoder)(?:\\s+as\\s+\\w+)?)*\\s*,?\\s*\\)?[ \\t]*(?:#.*)?$)",
+      "replace": "\\1from json import ",
+      "note": "from simplejson[.errors|.scanner] import <names json also has> -> from json import ..."
+    }
+  ],
+  "queries": [
+    "import simplejson",
+    "import simplejson as json fallback in try/except ImportError",
+    "simplejson.dumps serialising a payload",
+    "simplejson.loads parsing a response body",
+    "except simplejson.JSONDecodeError or simplejson.errors.JSONDecodeError",
+    "simplejson use_decimal Decimal parsing",
+    "custom simplejson.JSONEncoder subclass default()",
+    "simplejson listed as a dependency in requirements.txt, setup.py or pyproject.toml"
+  ]
+}

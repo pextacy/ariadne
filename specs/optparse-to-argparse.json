@@ -1,0 +1,146 @@
+{
+  "id": "optparse-to-argparse",
+  "title": "Migrate command-line parsing from the deprecated optparse to argparse",
+  "description": "optparse is deprecated (soft-deprecated since Python 3.2 and no longer developed); argparse is its replacement and accepts most of the same keyword arguments. The common optparse shape is migrated mechanically in files that create the parser: optparse.OptionParser(kw=...) -> argparse.ArgumentParser(kw=...) (keyword-only calls: optparse's first positional parameter is usage, argparse's is prog, so a positional call keeps the file on optparse), `from optparse import OptionParser` -> `from argparse import ArgumentParser`, parser.add_option( -> parser.add_argument(, type=\"int\"/\"float\"/\"complex\"/\"string\" -> type=int/float/complex/str, type=\"choice\" is dropped (choices= alone does the same check in argparse), %default -> %(default)s and %prog -> %(prog)s in help and usage text, add_help_option= -> add_help=, and `options, args = parser.parse_args(...)` -> `options, args = parser.parse_known_args(...)` (argparse's parse_args returns only a namespace; parse_known_args returns the same (options, leftovers) pair, and the leftovers are optparse's positional args). A scope=keep rule keeps on optparse every file using a feature with no faithful one-line argparse spelling (callbacks, OptionGroup/make_option, version=, nargs=, Values, OptionValueError, custom option classes or formatters, conflict_handler, largs/rargs, interspersed-args switches, parser introspection such as get_option/get_usage, subclasses of OptionParser, positional OptionParser(...) arguments, a % in help/usage text other than %default/%prog, and parse_args() results bound to a single name). Those must be ported by hand. SEMANTIC DIFFERENCES, review every site: (1) Unknown options: optparse exits with 'no such option'; parse_known_args returns them in args instead. Add `if any(a.startswith('-') for a in args): parser.error(...)` where that matters, or declare positionals with add_argument(nargs='*') and use parse_args/parse_intermixed_args. (2) '--' is consumed by optparse but stays in parse_known_args' leftovers. (3) store_true/store_false options without default= are None in optparse and False/True in argparse, so `if opts.flag is None` checks change. (4) argparse %-formats help strings: a literal % in help text written on a later line than help= (implicit string concatenation) must be doubled (%%), or --help crashes. (5) --help/usage/error output is formatted differently, so tests that compare it verbatim change. (6) A parser built in this file and extended elsewhere (a function receiving `parser` and calling add_option in another module) breaks until that module is migrated too; the test gate catches it, the residue report lists it.",
+  "source_api": [
+    "optparse.OptionParser",
+    "optparse.OptionParser.add_option",
+    "optparse.OptionParser.parse_args",
+    "optparse.OptionGroup",
+    "optparse.OptionParser.add_option_group",
+    "optparse.make_option",
+    "optparse.Values",
+    "optparse.OptionValueError",
+    "optparse.SUPPRESS_HELP",
+    "optparse.IndentedHelpFormatter",
+    "optparse.TitledHelpFormatter",
+    "optparse.BadOptionError",
+    "optparse.OptionError"
+  ],
+  "target_api": [
+    "argparse.ArgumentParser",
+    "argparse.ArgumentParser.add_argument",
+    "argparse.ArgumentParser.parse_known_args",
+    "argparse.ArgumentParser.add_argument_group",
+    "argparse.ArgumentParser.add_argument_group",
+    "argparse.ArgumentParser.add_argument",
+    "argparse.Namespace",
+    "argparse.ArgumentTypeError",
+    "argparse.SUPPRESS",
+    "argparse.HelpFormatter",
+    "argparse.HelpFormatter",
+    "argparse.ArgumentError",
+    "argparse.ArgumentError"
+  ],
+  "rules": [
+    {
+      "scope": "keep",
+      "file_match": "\\bcallback\\s*=|[\\\"']callback[\\\"']|\\bOptionGroup\\b|\\badd_option_group\\(|\\bmake_option\\b|\\bversion\\s*=|\\btype\\s*=\\s*[\\\"']long[\\\"']|\\bnargs\\s*=|\\.[lr]args\\b|\\b(?:dis|en)able_interspersed_args\\(|\\bValues\\b|\\bOptionValueError\\b|\\bOption(?:Container|Error|ConflictError)\\b|\\bBadOptionError\\b|\\boption_class\\s*=|\\bconflict_handler\\s*=|\\bformatter\\s*=|\\bSUPPRESS_(?:HELP|USAGE)\\b|\\.(?:get|has|remove)_option\\(|\\.(?:get_usage|set_usage|print_version|get_version|get_prog_name|get_default_values|get_description|set_description|expand_prog_name|format_option_help|set_process_default_values)\\(|\\bensure_value\\(|\\.option_list\\b|\\boption_groups\\b|\\.parse_args\\([^)\\n]*\\bvalues\\s*=|class\\s+\\w+\\s*\\([^)\\n]*\\bOptionParser\\b|OptionParser\\(\\s*(?![A-Za-z_]\\w*\\s*=(?!=)|\\))|\\b(?:help|usage)\\s*=\\s*[rRuU]?[\\\"'][^\\\"'\\n]*%(?!default\\b|prog\\b)|^[ \\t]*\\w+\\s*=\\s*[\\w.]+\\.parse_args\\([^()\\n]*\\)[ \\t]*(?:#.*)?$",
+      "note": "the file uses an optparse feature with no faithful one-line argparse spelling (callbacks, groups, version=, nargs=, Values, custom option classes, parser introspection, positional OptionParser arguments, % in help text or a parse_args() tuple bound to one name); port it by hand"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])optparse\\.OptionParser\\((?=\\s*(?:\\)|[A-Za-z_]\\w*\\s*=(?!=)|$))",
+      "replace": "argparse.ArgumentParser(",
+      "note": "optparse.OptionParser(kw=...) -> argparse.ArgumentParser(kw=...)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])OptionParser\\((?=\\s*(?:\\)|[A-Za-z_]\\w*\\s*=(?!=)|$))",
+      "replace": "ArgumentParser(",
+      "note": "OptionParser(kw=...) -> ArgumentParser(kw=...) (with the from-import rewritten)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)import[ \\t]+optparse[ \\t]*$",
+      "replace": "\\1import argparse",
+      "note": "import optparse -> import argparse"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from[ \\t]+optparse[ \\t]+import[ \\t]+OptionParser[ \\t]*$",
+      "replace": "\\1from argparse import ArgumentParser",
+      "note": "from optparse import OptionParser -> from argparse import ArgumentParser"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "\\.add_option\\(",
+      "replace": ".add_argument(",
+      "note": "parser.add_option( -> parser.add_argument( (same flags, dest, default, help, metavar, choices, action)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<![\\w.])type(\\s*)=(\\s*)([\\\"'])(int|float|complex)\\3",
+      "replace": "type\\1=\\2\\4",
+      "note": "type=\"int\"/\"float\"/\"complex\" -> type=int/float/complex"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<![\\w.])type(\\s*)=(\\s*)([\\\"'])string\\3",
+      "replace": "type\\1=\\2str",
+      "note": "type=\"string\" -> type=str"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": ",[ \\t]*type[ \\t]*=[ \\t]*([\\\"'])choice\\1",
+      "replace": "",
+      "note": "type=\"choice\" dropped: argparse checks choices= without a type"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<![\\w.])type[ \\t]*=[ \\t]*([\\\"'])choice\\1[ \\t]*,[ \\t]*",
+      "replace": "",
+      "note": "leading type=\"choice\", dropped: argparse checks choices= without a type"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "%default\\b",
+      "replace": "%(default)s",
+      "note": "%default -> %(default)s in help text"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "%prog\\b",
+      "replace": "%(prog)s",
+      "note": "%prog -> %(prog)s in usage/description text"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<![\\w.])add_help_option(\\s*)=",
+      "replace": "add_help\\1=",
+      "note": "add_help_option= -> add_help="
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "^([ \\t]*\\(?[ \\t]*\\w+[ \\t]*,[ \\t]*\\w+[ \\t]*\\)?[ \\t]*=[ \\t]*[\\w.]+)\\.parse_args\\(",
+      "replace": "\\1.parse_known_args(",
+      "note": "options, args = parser.parse_args() -> parser.parse_known_args() (same (namespace, leftovers) pair)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "\\.parse_args\\(([^()\\n]*)\\)(\\s*\\[)",
+      "replace": ".parse_known_args(\\1)\\2",
+      "note": "parser.parse_args()[i] -> parser.parse_known_args()[i]"
+    }
+  ],
+  "queries": [
+    "optparse.OptionParser(usage=...) command-line parser",
+    "parser.add_option('-v', '--verbose', action='store_true')",
+    "(options, args) = parser.parse_args()",
+    "from optparse import OptionParser",
+    "import optparse",
+    "type=\"int\" option with %default in help text",
+    "OptionGroup / make_option / callback option",
+    "main() command line interface argument parsing"
+  ]
+}

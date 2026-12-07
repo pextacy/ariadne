@@ -1,0 +1,96 @@
+{
+  "id": "pytz-to-zoneinfo",
+  "title": "Replace pytz time zones with the standard-library zoneinfo (PEP 615)",
+  "description": "pytz is in maintenance mode and its zones use a non-standard protocol: a pytz zone must be attached with tz.localize(naive) and re-normalised with tz.normalize(aware) after arithmetic, because passing it as tzinfo= silently uses the zone's first historical offset (LMT, e.g. +00:53 for Europe/Berlin). zoneinfo.ZoneInfo (Python 3.9+) implements the standard tzinfo interface (PEP 495 fold), so it works with datetime(..., tzinfo=tz), datetime.now(tz) and astimezone(tz) directly. Mechanical rewrites, all with `import pytz` style names only: pytz.timezone(name) -> zoneinfo.ZoneInfo(name); pytz.utc / pytz.UTC -> zoneinfo.ZoneInfo(\"UTC\"); pytz.utc.localize(dt) -> dt.replace(tzinfo=zoneinfo.ZoneInfo(\"UTC\")) (UTC has no DST, so this is exact); `except pytz.UnknownTimeZoneError` -> `except (zoneinfo.ZoneInfoNotFoundError, ValueError)` and other references -> zoneinfo.ZoneInfoNotFoundError; pytz.all_timezones -> sorted(zoneinfo.available_timezones()) and pytz.all_timezones_set -> zoneinfo.available_timezones(); `import pytz` -> `import zoneinfo` (the old import stays while anything in the file still uses pytz). Files that use the pytz-only zone protocol (tz.localize/tz.normalize on a zone other than pytz.utc, is_dst=, .zone, ._utcoffset) are kept on pytz by a scope=keep rule and must be converted by hand: tz.localize(dt) -> dt.replace(tzinfo=tz), tz.normalize(x) -> x, tz.zone -> tz.key, is_dst=False -> fold=1 on ambiguous times. `from pytz import ...` forms, pytz.FixedOffset, pytz.common_timezones and pytz.country_timezones have no mechanical rule. SEMANTIC DIFFERENCES, review every site: (1) datetime(..., tzinfo=pytz.timezone(X)) used the LMT offset (a bug); with ZoneInfo the correct offset is used, so stored or compared values built that way change. (2) A localized pytz datetime carried a fixed-offset tzinfo object, so dt.tzinfo is tz was False and dt + timedelta kept the old offset until normalize(); with ZoneInfo dt.tzinfo is tz and arithmetic is wall-clock (adding 24h across a DST change keeps the wall time, not the elapsed hours). (3) Lookup: pytz.timezone() is case-insensitive ('europe/berlin' works); ZoneInfo keys are case-sensitive on case-sensitive file systems. Malformed keys ('', absolute paths, '..') raise ValueError instead of UnknownTimeZoneError, which is why bare except clauses catch both; a try block that also raises an unrelated ValueError is now caught too. (4) ZoneInfo reads the system tz database; on Windows and slim containers add the `tzdata` package to the dependencies, and the available names can differ from the database bundled in pytz (available_timezones() returns a set of keys found on the system, all_timezones was pytz's own list). (5) repr() of the zone changes (\"zoneinfo.ZoneInfo(key='UTC')\" instead of \"<UTC>\"); str() and tzname() are unchanged, but snapshot tests or logs that print the repr will differ. (6) pytz.utc.localize(dt) raised ValueError for an already aware dt; dt.replace(tzinfo=...) silently overrides it. If you prefer datetime.timezone.utc to ZoneInfo(\"UTC\") (no tz database needed), change those sites by hand after the run.",
+  "source_api": [
+    "pytz.timezone",
+    "pytz.utc",
+    "pytz.UTC",
+    "pytz.UnknownTimeZoneError",
+    "pytz.exceptions.UnknownTimeZoneError",
+    "pytz.all_timezones",
+    "pytz.all_timezones_set",
+    "pytz.common_timezones"
+  ],
+  "target_api": [
+    "zoneinfo.ZoneInfo",
+    "zoneinfo.ZoneInfo",
+    "zoneinfo.ZoneInfo",
+    "zoneinfo.ZoneInfoNotFoundError",
+    "zoneinfo.ZoneInfoNotFoundError",
+    "zoneinfo.available_timezones",
+    "zoneinfo.available_timezones",
+    "zoneinfo.available_timezones"
+  ],
+  "rules": [
+    {
+      "scope": "keep",
+      "file_match": "(?<!pytz\\.utc)(?<!pytz\\.UTC)\\.(?:localize|normalize)\\(|\\bis_dst\\s*=|\\.zone\\b|\\._utcoffset\\b|\\._tzname\\b",
+      "note": "the file uses the pytz-only zone protocol (localize/normalize on a zone, is_dst=, .zone, ._utcoffset); ZoneInfo has none of it, convert by hand: tz.localize(dt) -> dt.replace(tzinfo=tz), tz.normalize(x) -> x, tz.zone -> tz.key"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])pytz\\.(?:utc|UTC)\\.localize\\(\\s*([A-Za-z_][\\w.]*(?:\\([^()\\n]*\\))?)\\s*\\)",
+      "replace": "\\1.replace(tzinfo=zoneinfo.ZoneInfo(\"UTC\"))",
+      "note": "pytz.utc.localize(dt) -> dt.replace(tzinfo=zoneinfo.ZoneInfo(\"UTC\")) (exact: UTC has no DST)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])pytz\\.timezone\\(",
+      "replace": "zoneinfo.ZoneInfo(",
+      "note": "pytz.timezone(name) -> zoneinfo.ZoneInfo(name)"
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*except\\s+)pytz\\.(?:exceptions\\.)?UnknownTimeZoneError\\b",
+      "replace": "\\1(zoneinfo.ZoneInfoNotFoundError, ValueError)",
+      "note": "except pytz.UnknownTimeZoneError -> except (zoneinfo.ZoneInfoNotFoundError, ValueError): ZoneInfo raises ValueError for malformed keys"
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*except\\s*\\([^)\\n]*?)(?<![\\w.])pytz\\.(?:exceptions\\.)?UnknownTimeZoneError\\b",
+      "replace": "\\1zoneinfo.ZoneInfoNotFoundError, ValueError",
+      "note": "except (..., pytz.UnknownTimeZoneError) -> except (..., zoneinfo.ZoneInfoNotFoundError, ValueError)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])pytz\\.(?:exceptions\\.)?UnknownTimeZoneError\\b",
+      "replace": "zoneinfo.ZoneInfoNotFoundError",
+      "note": "pytz.UnknownTimeZoneError (raise/isinstance) -> zoneinfo.ZoneInfoNotFoundError (both KeyError subclasses)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])pytz\\.(?:utc|UTC)\\b(?!\\.localize\\b)",
+      "replace": "zoneinfo.ZoneInfo(\"UTC\")",
+      "note": "pytz.utc / pytz.UTC -> zoneinfo.ZoneInfo(\"UTC\") (a cached singleton, so `is` checks keep working)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])pytz\\.all_timezones_set\\b",
+      "replace": "zoneinfo.available_timezones()",
+      "note": "pytz.all_timezones_set -> zoneinfo.available_timezones() (a set of the system's keys)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])pytz\\.all_timezones\\b",
+      "replace": "sorted(zoneinfo.available_timezones())",
+      "note": "pytz.all_timezones (sorted list) -> sorted(zoneinfo.available_timezones())"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)import[ \\t]+pytz[ \\t]*$",
+      "replace": "\\1import zoneinfo",
+      "note": "import pytz -> import zoneinfo (kept next to it while the file still uses pytz)"
+    }
+  ],
+  "queries": [
+    "pytz.timezone(name) look up a time zone by name",
+    "tz.localize(naive_datetime) attach a pytz time zone",
+    "tz.normalize(aware_datetime) after datetime arithmetic",
+    "pytz.utc UTC tzinfo for aware datetimes",
+    "except pytz.UnknownTimeZoneError invalid time zone name",
+    "pytz.all_timezones list of valid time zone names",
+    "datetime(..., tzinfo=pytz.timezone(...)) LMT offset",
+    "import pytz"
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "id": "datetime-utcnow",
+  "title": "Replace naive datetime.utcnow()/utcfromtimestamp() with timezone-aware UTC datetimes",
+  "description": "datetime.datetime.utcnow() and datetime.datetime.utcfromtimestamp() are deprecated since Python 3.12 (DeprecationWarning; slated for removal) because they return NAIVE datetimes holding UTC wall-clock values, which other code then misreads as local time. Replace them with timezone-aware calls: datetime.utcnow() -> datetime.now(timezone.utc) and datetime.utcfromtimestamp(ts) -> datetime.fromtimestamp(ts, timezone.utc) (module form: datetime.datetime.now(datetime.timezone.utc)). A `from datetime import datetime` import gains `timezone` through a whole-file rule, only in files whose rewritten code uses timezone.utc and that do not import it yet (every import of the datetime class or module is a ground-truth site, but files that never call utcnow keep their imports untouched and those import sites are reported as skipped with 'no rewrite rule'); bare references used as factories (default=datetime.utcnow, default_factory=datetime.utcnow) become lambdas. SEMANTIC DIFFERENCES, review every site: (1) the result is now aware (tzinfo=UTC); comparing or subtracting it with a naive datetime raises TypeError ('can't compare offset-naive and offset-aware datetimes'), so values read back from databases, files, JSON or other APIs that are still naive must be made aware too (or keep naive semantics explicitly with datetime.now(timezone.utc).replace(tzinfo=None)). (2) isoformat()/str() gain a '+00:00' suffix and strftime('%z') is no longer empty, which changes serialized output, cache keys and test fixtures/golden files. (3) timestamp() on the old naive value was interpreted as LOCAL time (a bug on non-UTC hosts); the aware value returns the true epoch, so numbers can change on such hosts. (4) ORMs: a naive DateTime column (e.g. SQLAlchemy DateTime without timezone=True) may store or reject aware values differently per backend; SQLite drops the offset, PostgreSQL 'timestamp without time zone' converts. (5) Mocks that patch datetime.utcnow (freezegun handles both; manual mocks do not) must patch now() instead. Only the literal names `datetime` (class) and `<module>.datetime` are rewritten mechanically; aliased classes (from datetime import datetime as dt), multi-line calls and calls with deeply nested arguments are left for review.",
+  "source_api": [
+    "datetime.datetime.utcnow",
+    "datetime.datetime.utcfromtimestamp"
+  ],
+  "target_api": [
+    "datetime.datetime.now",
+    "datetime.datetime.fromtimestamp"
+  ],
+  "rules": [
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(\\w+)\\.datetime\\.utcnow\\(\\s*\\)",
+      "replace": "\\1.datetime.now(\\1.timezone.utc)",
+      "note": "<module>.datetime.utcnow() -> <module>.datetime.now(<module>.timezone.utc) (aware UTC)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(\\w+)\\.datetime\\.utcfromtimestamp\\(\\s*((?:[^()\\n]|\\([^()\\n]*\\))+?)\\s*\\)",
+      "replace": "\\1.datetime.fromtimestamp(\\2, \\1.timezone.utc)",
+      "note": "<module>.datetime.utcfromtimestamp(ts) -> <module>.datetime.fromtimestamp(ts, <module>.timezone.utc)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(\\w+)\\.datetime\\.utcnow\\b(?!\\s*\\()",
+      "replace": "(lambda: \\1.datetime.now(\\1.timezone.utc))",
+      "note": "<module>.datetime.utcnow used as a callable (default=/default_factory=) -> aware lambda"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(\\w+)\\.datetime\\.utcfromtimestamp\\b(?!\\s*\\()",
+      "replace": "(lambda ts: \\1.datetime.fromtimestamp(ts, \\1.timezone.utc))",
+      "note": "<module>.datetime.utcfromtimestamp used as a callable -> aware lambda"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])datetime\\.utcnow\\(\\s*\\)",
+      "replace": "datetime.now(timezone.utc)",
+      "note": "datetime.utcnow() -> datetime.now(timezone.utc) (aware UTC; needs timezone imported)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])datetime\\.utcfromtimestamp\\(\\s*((?:[^()\\n]|\\([^()\\n]*\\))+?)\\s*\\)",
+      "replace": "datetime.fromtimestamp(\\1, timezone.utc)",
+      "note": "datetime.utcfromtimestamp(ts) -> datetime.fromtimestamp(ts, timezone.utc)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])datetime\\.utcnow\\b(?!\\s*\\()",
+      "replace": "(lambda: datetime.now(timezone.utc))",
+      "note": "datetime.utcnow used as a callable (default=/default_factory=) -> aware lambda"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])datetime\\.utcfromtimestamp\\b(?!\\s*\\()",
+      "replace": "(lambda ts: datetime.fromtimestamp(ts, timezone.utc))",
+      "note": "datetime.utcfromtimestamp used as a callable -> aware lambda"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "\\A(?![\\s\\S]*\\bimport[ \\t]*(?:\\([^)]*|[^\\n]*)(?<![\\w.])timezone\\b)([\\s\\S]*?^[ \\t]*from[ \\t]+datetime[ \\t]+import[ \\t]+[^\\n#()\\\\]*?(?<![\\w.])datetime\\b[^\\n#()\\\\]*?)[ \\t]*$(?=[\\s\\S]*(?<![\\w.])timezone\\.utc\\b)",
+      "replace": "\\1, timezone",
+      "note": "from datetime import datetime -> from datetime import datetime, timezone (only in files whose rewritten code uses timezone.utc)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "\\A(?![\\s\\S]*\\bimport[ \\t]*(?:\\([^)]*|[^\\n]*)(?<![\\w.])timezone\\b)([\\s\\S]*?^[ \\t]*from[ \\t]+datetime[ \\t]+import[ \\t]*\\([^)#]*?(?<![\\w.])datetime\\b[^)#]*?)(,?)(\\s*)\\)(?=[\\s\\S]*(?<![\\w.])timezone\\.utc\\b)",
+      "replace": "\\1, timezone\\2\\3)",
+      "note": "from datetime import (..., datetime, ...) -> also import timezone (only where the rewritten code uses it)"
+    }
+  ],
+  "queries": [
+    "datetime.utcnow() current UTC time",
+    "datetime.datetime.utcnow() naive UTC timestamp",
+    "datetime.utcfromtimestamp(ts) convert epoch seconds to UTC datetime",
+    "default=datetime.utcnow column or dataclass default_factory",
+    "naive datetime compared with timezone-aware datetime",
+    "from datetime import datetime",
+    "import datetime",
+    "isoformat() of a UTC timestamp written to JSON, logs or a database"
+  ]
+}

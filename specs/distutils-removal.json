@@ -1,0 +1,109 @@
+{
+  "id": "distutils-removal",
+  "title": "Remove distutils usage (PEP 632; distutils is gone in Python 3.12)",
+  "description": "distutils was deprecated by PEP 632 and removed from the standard library in Python 3.12; it only imports there when setuptools injects its vendored copy. Replace the common helpers: distutils.spawn.find_executable -> shutil.which; distutils.version.LooseVersion / StrictVersion -> packaging.version.Version (the third-party 'packaging' distribution must be a declared dependency); distutils.dir_util.copy_tree(src, dst) -> shutil.copytree(src, dst, dirs_exist_ok=True); distutils.util.strtobool has no stdlib replacement and needs a small local helper. From-imports keep their local names (from shutil import which as find_executable; from packaging.version import Version as LooseVersion) so usage lines need no edit. SEMANTIC DIFFERENCES, review every site: (1) find_executable only checks os.path.isfile and on Windows only appends '.exe'; shutil.which also requires the execute bit (os.X_OK) and honours PATHEXT, so a non-executable file on PATH is no longer found. (2) LooseVersion accepted any string and compared mixed int/str parts (and raised TypeError on some mixes); packaging Version is PEP 440 only and raises InvalidVersion on strings such as '1.0-custom-build' or 'abc'; .version (list) -> .release (tuple), .vstring -> str(v). StrictVersion rejected pre-release spellings that Version accepts. (3) copy_tree returns the list of copied files, has update=/preserve_*=/dry_run= options and raises DistutilsFileError; shutil.copytree returns dst, preserves metadata via copy2, raises FileNotFoundError/shutil.Error and needs Python 3.8+ for dirs_exist_ok; only plain two-argument copy_tree statements whose result is unused are rewritten mechanically. (4) strtobool returns 1/0 (int) and raises ValueError for anything but y/yes/t/true/on/1/n/no/f/false/off/0 (case-insensitive); replace it with a small module-level helper that keeps those exact semantics (lower-case the value, return 1 or 0 for the listed spellings, raise ValueError otherwise). It is left for review because an inline `value.lower() in (...)` expression returns bool and silently treats invalid input as False. `from distutils import spawn`-style module imports and aliased modules are left for review.",
+  "source_api": [
+    "distutils.util.strtobool",
+    "distutils.version.LooseVersion",
+    "distutils.version.StrictVersion",
+    "distutils.spawn.find_executable",
+    "distutils.dir_util.copy_tree"
+  ],
+  "target_api": [
+    "builtins.str.lower",
+    "packaging.version.Version",
+    "packaging.version.Version",
+    "shutil.which",
+    "shutil.copytree"
+  ],
+  "rules": [
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])distutils\\.spawn\\.find_executable\\b",
+      "replace": "shutil.which",
+      "note": "distutils.spawn.find_executable -> shutil.which"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])distutils\\.version\\.(?:Loose|Strict)Version\\b",
+      "replace": "packaging.version.Version",
+      "note": "distutils.version.LooseVersion/StrictVersion -> packaging.version.Version"
+    },
+    {
+      "scope": "line",
+      "match": "^([ \\t]*)(?:distutils\\.dir_util\\.)?copy_tree\\(\\s*((?:[^,()\\n]|\\([^()\\n]*\\))+?)\\s*,\\s*((?:[^,()\\n]|\\([^()\\n]*\\))+?)\\s*\\)[ \\t]*$",
+      "replace": "\\1shutil.copytree(\\2, \\3, dirs_exist_ok=True)",
+      "note": "copy_tree(src, dst) statement -> shutil.copytree(src, dst, dirs_exist_ok=True)"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+distutils\\.version\\s+import\\b[\\s\\S]*?)(?<![\\w.])LooseVersion(\\s+as\\s+\\w+)",
+      "replace": "\\1Version\\2",
+      "note": "from distutils.version import LooseVersion as X -> from packaging.version import Version as X"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+distutils\\.version\\s+import\\b[\\s\\S]*?)(?<![\\w.])LooseVersion\\b(?!\\s+as\\b)",
+      "replace": "\\1Version as LooseVersion",
+      "note": "from distutils.version import LooseVersion -> from packaging.version import Version as LooseVersion"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+distutils\\.version\\s+import\\b[\\s\\S]*?)(?<![\\w.])StrictVersion(\\s+as\\s+\\w+)",
+      "replace": "\\1Version\\2",
+      "note": "from distutils.version import StrictVersion as X -> from packaging.version import Version as X"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+distutils\\.version\\s+import\\b[\\s\\S]*?)(?<![\\w.])StrictVersion\\b(?!\\s+as\\b)",
+      "replace": "\\1Version as StrictVersion",
+      "note": "from distutils.version import StrictVersion -> from packaging.version import Version as StrictVersion"
+    },
+    {
+      "scope": "import",
+      "match": "^([ \\t]*)from[ \\t]+distutils\\.version([ \\t]+import\\b)",
+      "replace": "\\1from packaging.version\\2",
+      "note": "from distutils.version import -> from packaging.version import"
+    },
+    {
+      "scope": "import",
+      "match": "^([ \\t]*)import[ \\t]+distutils\\.version[ \\t]*$",
+      "replace": "\\1import packaging.version",
+      "note": "import distutils.version -> import packaging.version"
+    },
+    {
+      "scope": "import",
+      "match": "^([ \\t]*)from[ \\t]+distutils\\.spawn[ \\t]+import[ \\t]+find_executable[ \\t]+as[ \\t]+(\\w+)[ \\t]*$",
+      "replace": "\\1from shutil import which as \\2",
+      "note": "from distutils.spawn import find_executable as X -> from shutil import which as X"
+    },
+    {
+      "scope": "import",
+      "match": "^([ \\t]*)from[ \\t]+distutils\\.spawn[ \\t]+import[ \\t]+find_executable[ \\t]*$",
+      "replace": "\\1from shutil import which as find_executable",
+      "note": "from distutils.spawn import find_executable -> from shutil import which as find_executable"
+    },
+    {
+      "scope": "import",
+      "match": "^([ \\t]*)import[ \\t]+distutils\\.(?:spawn|dir_util)[ \\t]*$",
+      "replace": "\\1import shutil",
+      "note": "import distutils.spawn / distutils.dir_util -> import shutil"
+    },
+    {
+      "scope": "import",
+      "match": "^([ \\t]*)from[ \\t]+distutils\\.dir_util[ \\t]+import[ \\t]+copy_tree[ \\t]*$",
+      "replace": "\\1import shutil",
+      "note": "from distutils.dir_util import copy_tree -> import shutil (calls become shutil.copytree)"
+    }
+  ],
+  "queries": [
+    "import distutils",
+    "from distutils.util import strtobool parse boolean environment variable",
+    "LooseVersion version comparison",
+    "StrictVersion version check",
+    "find_executable locate a program on PATH",
+    "copy_tree copy a directory recursively",
+    "from distutils.version import LooseVersion",
+    "distutils.spawn / distutils.dir_util helpers"
+  ]
+}

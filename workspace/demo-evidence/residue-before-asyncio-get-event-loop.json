@@ -1,0 +1,195 @@
+{
+  "spec": "asyncio-get-event-loop",
+  "repo": "workspace/targets/libcloud",
+  "run": null,
+  "n_source_api": 4,
+  "files_scanned": 682,
+  "files_with_residue": 2,
+  "parse_errors": [],
+  "counts": {
+    "total": 9,
+    "expected": 0,
+    "unexpected": 9,
+    "unexpected_failing": 8,
+    "absent_expected": 0,
+    "by_category": {
+      "code": 8,
+      "test": 0,
+      "string": 1,
+      "comment": 0
+    },
+    "unexpected_by_category": {
+      "code": 8,
+      "test": 0,
+      "string": 1,
+      "comment": 0
+    },
+    "by_kind": {
+      "call": 5,
+      "import": 2,
+      "module-ref": 1,
+      "string-mention": 1
+    },
+    "by_symbol": {
+      "asyncio.get_event_loop": 6,
+      "asyncio": 3
+    }
+  },
+  "fail_on": [
+    "code",
+    "string",
+    "test"
+  ],
+  "ignore_kinds": [
+    "string-mention"
+  ],
+  "ok": false,
+  "files": {
+    "libcloud/compute/drivers/equinixmetal.py": {
+      "unexpected": 5
+    },
+    "libcloud/compute/drivers/vsphere.py": {
+      "unexpected": 4
+    }
+  },
+  "unexpected": [
+    {
+      "path": "libcloud/compute/drivers/equinixmetal.py",
+      "line": 20,
+      "col": 4,
+      "kind": "import",
+      "category": "code",
+      "symbol": "asyncio",
+      "text": "import asyncio",
+      "span": [
+        20,
+        20
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/equinixmetal.py",
+      "line": 38,
+      "col": 11,
+      "kind": "module-ref",
+      "category": "code",
+      "symbol": "asyncio",
+      "text": "return asyncio is not None and USE_ASYNC_IO_IF_AVAILABLE",
+      "span": [
+        38,
+        38
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/equinixmetal.py",
+      "line": 213,
+      "col": 0,
+      "kind": "string-mention",
+      "category": "string",
+      "symbol": "asyncio.get_event_loop",
+      "text": "loop = asyncio.get_event_loop()",
+      "span": [
+        207,
+        226
+      ],
+      "reason": "no run given",
+      "fails": false
+    },
+    {
+      "path": "libcloud/compute/drivers/equinixmetal.py",
+      "line": 228,
+      "col": 19,
+      "kind": "call",
+      "category": "code",
+      "symbol": "asyncio.get_event_loop",
+      "text": "loop = asyncio.get_event_loop()",
+      "span": [
+        228,
+        228
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/equinixmetal.py",
+      "line": 231,
+      "col": 19,
+      "kind": "call",
+      "category": "code",
+      "symbol": "asyncio.get_event_loop",
+      "text": "loop = asyncio.get_event_loop()",
+      "span": [
+        231,
+        231
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/vsphere.py",
+      "line": 28,
+      "col": 0,
+      "kind": "import",
+      "category": "code",
+      "symbol": "asyncio",
+      "text": "import asyncio",
+      "span": [
+        28,
+        28
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/vsphere.py",
+      "line": 523,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "asyncio.get_event_loop",
+      "text": "loop = asyncio.get_event_loop()",
+      "span": [
+        523,
+        523
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/vsphere.py",
+      "line": 1426,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "asyncio.get_event_loop",
+      "text": "loop = asyncio.get_event_loop()",
+      "span": [
+        1426,
+        1426
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/vsphere.py",
+      "line": 1443,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "asyncio.get_event_loop",
+      "text": "loop = asyncio.get_event_loop()",
+      "span": [
+        1443,
+        1443
+      ],
+      "reason": "no run given",
+      "fails": true
+    }
+  ],
+  "expected": [],
+  "absent_expected": [],
+  "truncated": false
+}

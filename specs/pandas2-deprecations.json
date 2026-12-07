@@ -1,0 +1,216 @@
+{
+  "id": "pandas2-deprecations",
+  "title": "Update code for the pandas 2.x removals and deprecations",
+  "description": "pandas 2.0 removed the APIs deprecated during 1.x and 2.1/2.2 deprecated more. Only rewrites that keep the 1.x behaviour under pandas 2 are rules: .iteritems() -> .items(); .is_monotonic -> .is_monotonic_increasing; DataFrame.applymap(f) -> DataFrame.map(f) (pandas >= 2.1); .fillna(method=\"ffill\"/\"pad\") -> .ffill() and \"bfill\"/\"backfill\" -> .bfill() when method= is the only argument; to_csv(line_terminator=) -> lineterminator=; pd.read_csv/read_table/read_fwf(..., squeeze=True) -> (...).squeeze(\"columns\") (not with chunksize/iterator), squeeze=False dropped; error_bad_lines/warn_bad_lines -> on_bad_lines=\"error\"/\"warn\"/\"skip\"; infer_datetime_format= dropped (a no-op in 2.x); pd.Int64Index/UInt64Index/Float64Index(x) -> pd.Index(x, dtype=...); .str.replace(<literal with regex metacharacters, 2+ chars>, repl) gets an explicit regex=True, because the default changed from True to False in 2.0 and literal patterns without metacharacters mean the same either way; `from pandas.util.testing import assert_*_equal` -> `from pandas.testing import ...`. Method rewrites are whole-file rules in files that import pandas. Kept for a manual port (scope=keep): files that call .append() on a DataFrame/Series they built with pd.DataFrame/Series/read_*/concat (DataFrame.append and Series.append were removed; .append() on a list cannot be told apart, and the pd.concat rewrite depends on whether `other` is a frame, a Series or a dict). No rule (sites left for review): df.mad() (-> (df - df.mean()).abs().mean(), numeric columns only), df.lookup(rows, cols) (-> df.to_numpy()[df.index.get_indexer(rows), df.columns.get_indexer(cols)]), swapaxes (-> transpose for 2-D), date_parser= (-> date_format=\"%Y-%m-%d\" or parse after reading with pd.to_datetime), is_categorical_dtype(x)/is_interval_dtype/is_period_dtype/is_datetime64tz_dtype/is_sparse (-> isinstance(x.dtype, pd.CategoricalDtype) etc.; they also accepted dtype strings), isinstance(i, pd.Int64Index) (-> pd.api.types.is_integer_dtype(i)), pd.datetime (-> datetime.datetime), pd.np (-> import numpy), .str.replace with a variable pattern or a one-character pattern (decide regex= by hand), fillna(method=..., limit=...), groupby(...).mean() over non-numeric columns (numeric_only now defaults to False), and DataFrame.first/last(offset), .swaplevel/.reorder_levels copy= arguments. SEMANTIC DIFFERENCES that come with pandas 2 and are not fixed by these rules: (1) numeric_only defaults to False in reductions (mean, sum, std, corr), so frames with object columns raise TypeError instead of silently dropping them. (2) The default Index dtype for integer data is int64 and the Index can hold int32/float32 etc. (3) Copy-on-Write (opt-in in 2.x, default in 3.0) makes chained assignment df[col][row] = v a no-op. (4) Setting an incompatible value into a column raises a FutureWarning instead of upcasting. (5) DataFrame.map exists only in pandas >= 2.1, so the applymap rewrite drops older pandas. (6) Datetime parsing is stricter: mixed formats in one column now raise unless format=\"mixed\".",
+  "source_api": [
+    "pandas.DataFrame.append",
+    "pandas.Series.append",
+    "pandas.DataFrame.iteritems",
+    "pandas.Series.iteritems",
+    "pandas.Series.is_monotonic",
+    "pandas.Index.is_monotonic",
+    "pandas.DataFrame.applymap",
+    "pandas.DataFrame.fillna.method",
+    "pandas.DataFrame.to_csv.line_terminator",
+    "pandas.Series.str.replace.regex",
+    "pandas.read_csv.squeeze",
+    "pandas.read_csv.error_bad_lines",
+    "pandas.read_csv.warn_bad_lines",
+    "pandas.read_csv.date_parser",
+    "pandas.to_datetime.infer_datetime_format",
+    "pandas.Int64Index",
+    "pandas.UInt64Index",
+    "pandas.Float64Index",
+    "pandas.api.types.is_categorical_dtype",
+    "pandas.api.types.is_interval_dtype",
+    "pandas.api.types.is_period_dtype",
+    "pandas.api.types.is_datetime64tz_dtype",
+    "pandas.api.types.is_sparse",
+    "pandas.DataFrame.mad",
+    "pandas.DataFrame.lookup",
+    "pandas.DataFrame.swapaxes",
+    "pandas.util.testing"
+  ],
+  "target_api": [
+    "pandas.concat",
+    "pandas.concat",
+    "pandas.DataFrame.items",
+    "pandas.Series.items",
+    "pandas.Series.is_monotonic_increasing",
+    "pandas.Index.is_monotonic_increasing",
+    "pandas.DataFrame.map",
+    "pandas.DataFrame.ffill",
+    "pandas.DataFrame.to_csv.lineterminator",
+    "pandas.Series.str.replace.regex_explicit",
+    "pandas.DataFrame.squeeze",
+    "pandas.read_csv.on_bad_lines",
+    "pandas.read_csv.on_bad_lines",
+    "pandas.read_csv.date_format",
+    "pandas.to_datetime.format",
+    "pandas.Index",
+    "pandas.Index",
+    "pandas.Index",
+    "pandas.CategoricalDtype",
+    "pandas.IntervalDtype",
+    "pandas.PeriodDtype",
+    "pandas.DatetimeTZDtype",
+    "pandas.SparseDtype",
+    "pandas.DataFrame.mean",
+    "pandas.DataFrame.to_numpy",
+    "pandas.DataFrame.transpose",
+    "pandas.testing"
+  ],
+  "rules": [
+    {
+      "scope": "keep",
+      "file_match": "(?<![\\w.])(\\w+)\\s*=\\s*(?:pd|pandas)\\.(?:DataFrame|Series|read_\\w+|concat)\\([\\s\\S]*?(?<![\\w.])\\1\\.append\\(",
+      "note": "the file calls .append() on a DataFrame/Series it built (removed in pandas 2.0): rewrite it by hand as pd.concat([df, other]) (or pd.concat([df, pd.DataFrame([row])], ignore_index=True) for a dict row); collect rows in a list and concat once instead of appending in a loop"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "((?<![\\w.])(?:pd|pandas)\\.read_(?:csv|table|fwf)\\((?![^()]*\\b(?:chunksize|iterator)\\s*=)[^()]*?),\\s*squeeze\\s*=\\s*True\\b([^()]*)\\)",
+      "replace": "\\1\\2).squeeze(\"columns\")",
+      "note": "pd.read_csv(..., squeeze=True) -> pd.read_csv(...).squeeze(\"columns\") (not with chunksize=/iterator=)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "((?<![\\w.])(?:pd|pandas)\\.read_(?:csv|table|fwf)\\([^()]*?),\\s*squeeze\\s*=\\s*False\\b",
+      "replace": "\\1",
+      "note": "drop squeeze=False (the default)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": ",\\s*error_bad_lines\\s*=\\s*False\\s*,\\s*warn_bad_lines\\s*=\\s*False\\b",
+      "replace": ", on_bad_lines=\"skip\"",
+      "note": "error_bad_lines=False, warn_bad_lines=False -> on_bad_lines=\"skip\""
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": ",\\s*warn_bad_lines\\s*=\\s*False\\s*,\\s*error_bad_lines\\s*=\\s*False\\b",
+      "replace": ", on_bad_lines=\"skip\"",
+      "note": "warn_bad_lines=False, error_bad_lines=False -> on_bad_lines=\"skip\""
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(,\\s*error_bad_lines\\s*=\\s*False\\b[^()]*?),\\s*warn_bad_lines\\s*=\\s*True\\b",
+      "replace": "\\1",
+      "note": "drop warn_bad_lines=True after error_bad_lines=False (on_bad_lines=\"warn\" implies it)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": ",\\s*warn_bad_lines\\s*=\\s*True\\b([^()]*?,\\s*error_bad_lines\\s*=\\s*False\\b)",
+      "replace": "\\1",
+      "note": "drop warn_bad_lines=True before error_bad_lines=False (on_bad_lines=\"warn\" implies it)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "\\berror_bad_lines\\s*=\\s*False\\b(?![^()]*\\bwarn_bad_lines\\b)",
+      "replace": "on_bad_lines=\"warn\"",
+      "note": "error_bad_lines=False -> on_bad_lines=\"warn\" (warn_bad_lines defaulted to True)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "\\berror_bad_lines\\s*=\\s*True\\b(?![^()]*\\bwarn_bad_lines\\b)",
+      "replace": "on_bad_lines=\"error\"",
+      "note": "error_bad_lines=True -> on_bad_lines=\"error\""
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "((?<![\\w.])(?:pd|pandas)\\.(?:to_datetime|read_csv|read_table)\\([^()]*?),\\s*infer_datetime_format\\s*=\\s*(?:True|False)\\b",
+      "replace": "\\1",
+      "note": "drop infer_datetime_format= from to_datetime/read_csv (a no-op since pandas 2.0: the format is always inferred)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(pd|pandas)\\.Int64Index\\((?![^()\\n]*\\bdtype\\s*=)([^()\\n]+)\\)",
+      "replace": "\\1.Index(\\2, dtype=\"int64\")",
+      "note": "pd.Int64Index(x) -> pd.Index(x, dtype=\"int64\") (calls only, not isinstance checks)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(pd|pandas)\\.UInt64Index\\((?![^()\\n]*\\bdtype\\s*=)([^()\\n]+)\\)",
+      "replace": "\\1.Index(\\2, dtype=\"uint64\")",
+      "note": "pd.UInt64Index(x) -> pd.Index(x, dtype=\"uint64\")"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(pd|pandas)\\.Float64Index\\((?![^()\\n]*\\bdtype\\s*=)([^()\\n]+)\\)",
+      "replace": "\\1.Index(\\2, dtype=\"float64\")",
+      "note": "pd.Float64Index(x) -> pd.Index(x, dtype=\"float64\")"
+    },
+    {
+      "scope": "import",
+      "match": "^([ \\t]*+from[ \\t]++)pandas\\.util\\.testing([ \\t]++import[ \\t]++(?>assert_(?:frame|series|index|extension_array)_equal(?:[ \\t]++as[ \\t]++\\w++)?[ \\t]*+,?[ \\t]*+)++)$",
+      "replace": "\\1pandas.testing\\2",
+      "note": "from pandas.util.testing import assert_*_equal -> from pandas.testing import ... (pandas.util.testing was removed in 2.0)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=[\\w)\\]]\\.)iteritems\\(\\)",
+      "replace": "items()",
+      "note": ".iteritems() -> .items() (Series/DataFrame alias removed in 2.0)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=[\\w)\\]]\\.)is_monotonic\\b(?!_)",
+      "replace": "is_monotonic_increasing",
+      "note": ".is_monotonic -> .is_monotonic_increasing (removed alias)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "((?<=[\\w)\\]]\\.)to_csv\\([^()]*?\\b)line_terminator(\\s*=)",
+      "replace": "\\1lineterminator\\2",
+      "note": "to_csv(line_terminator=) -> to_csv(lineterminator=)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=[\\w)\\]]\\.)applymap\\(",
+      "replace": "map(",
+      "note": "DataFrame.applymap(f) -> DataFrame.map(f) (renamed in pandas 2.1)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=[\\w)\\]]\\.)fillna\\(\\s*method\\s*=\\s*[\\\"'](?:ffill|pad)[\\\"']\\s*\\)",
+      "replace": "ffill()",
+      "note": ".fillna(method=\"ffill\") -> .ffill() (sole argument only)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=[\\w)\\]]\\.)fillna\\(\\s*method\\s*=\\s*[\\\"'](?:bfill|backfill)[\\\"']\\s*\\)",
+      "replace": "bfill()",
+      "note": ".fillna(method=\"bfill\") -> .bfill() (sole argument only)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(\\.str\\.replace\\([ \\t]*+r?([\\\"'])(?=[^\\\"'\\n]{2})[^\\\"'\\n.+*|^$?\\[\\](){}\\\\]*+[.+*|^$?\\[\\](){}\\\\][^\\\"'\\n]*+\\2[ \\t]*+,[ \\t]*+[^()=\\n]++)\\)",
+      "replace": "\\1, regex=True)",
+      "note": ".str.replace(<regex-looking literal>, repl) -> add regex=True (the default changed from True to False in 2.0)"
+    }
+  ],
+  "queries": [
+    "df.append(row) add a row to a DataFrame",
+    "for name, column in df.iteritems() iterate over columns",
+    "pd.read_csv(path, squeeze=True) single column file",
+    "pd.read_csv(..., error_bad_lines=False) skip malformed lines",
+    "df.applymap(func) elementwise function on a DataFrame",
+    "series.str.replace(pattern, repl) regex replacement",
+    "fillna(method='ffill') forward fill missing values",
+    "import pandas as pd DataFrame"
+  ]
+}

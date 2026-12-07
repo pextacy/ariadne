@@ -1,0 +1,127 @@
+{
+  "id": "imp-to-importlib",
+  "title": "Replace the removed imp module with importlib",
+  "description": "The imp module was deprecated in Python 3.4 and removed in 3.12. imp.reload -> importlib.reload; `mod = imp.load_source(name, path)` -> importlib.util.spec_from_file_location + module_from_spec, registered in sys.modules and executed with spec.loader.exec_module (what load_source did); a bare `imp.find_module(name)` existence check -> importlib.util.find_spec(name) raising ImportError when it returns None (with a path list: importlib.machinery.PathFinder.find_spec(name, path)); imp.new_module -> types.ModuleType; imp.cache_from_source/source_from_cache -> importlib.util; imp.get_magic() -> importlib.util.MAGIC_NUMBER; imp.get_tag() -> sys.implementation.cache_tag. `import imp` becomes `import importlib.util`, `from imp import reload` becomes `from importlib import reload`. Left for review because they have no one-line equivalent: imp.find_module whose (file, pathname, description) result is used, imp.load_module, load_dynamic, load_compiled, load_package, get_suffixes, the import lock functions, the PY_SOURCE/C_EXTENSION/... constants and NullImporter; load_source called inside a larger expression.",
+  "source_api": [
+    "imp.reload",
+    "imp.load_source",
+    "imp.find_module",
+    "imp.load_module",
+    "imp.new_module",
+    "imp.cache_from_source",
+    "imp.source_from_cache",
+    "imp.get_magic",
+    "imp.get_tag",
+    "imp.get_suffixes",
+    "imp.load_dynamic",
+    "imp.load_compiled",
+    "imp.load_package",
+    "imp.acquire_lock",
+    "imp.release_lock",
+    "imp.lock_held",
+    "imp.is_builtin",
+    "imp.is_frozen",
+    "imp.PY_SOURCE",
+    "imp.PY_COMPILED",
+    "imp.C_EXTENSION",
+    "imp.PKG_DIRECTORY",
+    "imp.NullImporter"
+  ],
+  "target_api": [
+    "importlib.reload",
+    "importlib.util.spec_from_file_location",
+    "importlib.util.find_spec",
+    "importlib.util.module_from_spec",
+    "types.ModuleType",
+    "importlib.util.cache_from_source",
+    "importlib.util.source_from_cache",
+    "importlib.util.MAGIC_NUMBER",
+    "sys.implementation.cache_tag",
+    "importlib.machinery.all_suffixes",
+    "importlib.machinery.ExtensionFileLoader",
+    "importlib.machinery.SourcelessFileLoader",
+    "importlib.util.spec_from_file_location",
+    "_imp.acquire_lock",
+    "_imp.release_lock",
+    "_imp.lock_held",
+    "_imp.is_builtin",
+    "_imp.is_frozen",
+    "importlib.machinery.SOURCE_SUFFIXES",
+    "importlib.machinery.BYTECODE_SUFFIXES",
+    "importlib.machinery.EXTENSION_SUFFIXES",
+    "importlib.machinery.PathFinder",
+    "importlib.machinery.PathFinder"
+  ],
+  "rules": [
+    {
+      "scope": "line",
+      "match": "\\bimp\\.reload\\(",
+      "replace": "importlib.reload(",
+      "note": "imp.reload( -> importlib.reload("
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*)(\\w+)\\s*=\\s*imp\\.load_source\\(\\s*([^,()\\n]+?)\\s*,\\s*([^,()\\n]+?)\\s*\\)[ \\t]*$",
+      "replace": "\\1\\2_spec = importlib.util.spec_from_file_location(\\3, \\4)\n\\1\\2 = importlib.util.module_from_spec(\\2_spec)\n\\1sys.modules[\\3] = \\2\n\\1\\2_spec.loader.exec_module(\\2)",
+      "note": "name = imp.load_source(mod, path) -> spec_from_file_location + module_from_spec + sys.modules[mod] = name + exec_module (what load_source did)"
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*)imp\\.find_module\\(\\s*([^,()\\n]+?)\\s*\\)[ \\t]*$",
+      "replace": "\\1if importlib.util.find_spec(\\2) is None:\n\\1    raise ImportError('No module named %r' % (\\2,))",
+      "note": "bare imp.find_module(name) existence check -> importlib.util.find_spec(name), raising ImportError when missing"
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*)imp\\.find_module\\(\\s*([^,()\\n]+?)\\s*,\\s*([^,()\\n]+?)\\s*\\)[ \\t]*$",
+      "replace": "\\1if importlib.machinery.PathFinder.find_spec(\\2, \\3) is None:\n\\1    raise ImportError('No module named %r' % (\\2,))",
+      "note": "bare imp.find_module(name, path) existence check -> importlib.machinery.PathFinder.find_spec(name, path), raising ImportError when missing"
+    },
+    {
+      "scope": "line",
+      "match": "\\bimp\\.new_module\\(",
+      "replace": "types.ModuleType(",
+      "note": "imp.new_module(name) -> types.ModuleType(name)"
+    },
+    {
+      "scope": "line",
+      "match": "\\bimp\\.(cache_from_source|source_from_cache)\\(",
+      "replace": "importlib.util.\\1(",
+      "note": "imp.cache_from_source/source_from_cache -> importlib.util"
+    },
+    {
+      "scope": "line",
+      "match": "\\bimp\\.get_magic\\(\\s*\\)",
+      "replace": "importlib.util.MAGIC_NUMBER",
+      "note": "imp.get_magic() -> importlib.util.MAGIC_NUMBER"
+    },
+    {
+      "scope": "line",
+      "match": "\\bimp\\.get_tag\\(\\s*\\)",
+      "replace": "sys.implementation.cache_tag",
+      "note": "imp.get_tag() -> sys.implementation.cache_tag"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)import\\s+imp[ \\t]*$",
+      "replace": "\\1import importlib.util",
+      "note": "import imp -> import importlib.util (binds importlib and loads its util submodule)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+imp\\s+import\\s+(?=\\(?\\s*reload(?:\\s+as\\s+\\w+)?\\s*,?\\s*\\)?[ \\t]*(?:#.*)?$)",
+      "replace": "\\1from importlib import ",
+      "note": "from imp import reload -> from importlib import reload"
+    }
+  ],
+  "queries": [
+    "import imp",
+    "imp.load_source loading a module from a file path",
+    "imp.reload reloading a module",
+    "imp.find_module checking whether a module is installed",
+    "imp.load_module with the result of find_module",
+    "imp.new_module creating an empty module object",
+    "imp.get_suffixes or imp.PY_SOURCE constants",
+    "plugin loader that imports Python files dynamically"
+  ]
+}

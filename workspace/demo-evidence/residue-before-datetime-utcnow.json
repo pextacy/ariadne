@@ -1,0 +1,937 @@
+{
+  "spec": "datetime-utcnow",
+  "repo": "workspace/targets/libcloud",
+  "run": null,
+  "n_source_api": 2,
+  "files_scanned": 682,
+  "files_with_residue": 44,
+  "parse_errors": [],
+  "counts": {
+    "total": 50,
+    "expected": 0,
+    "unexpected": 50,
+    "unexpected_failing": 50,
+    "absent_expected": 0,
+    "by_category": {
+      "code": 29,
+      "test": 20,
+      "string": 1,
+      "comment": 0
+    },
+    "unexpected_by_category": {
+      "code": 29,
+      "test": 20,
+      "string": 1,
+      "comment": 0
+    },
+    "by_kind": {
+      "call": 5,
+      "from-import": 23,
+      "import": 21,
+      "mock-patch-target": 1
+    },
+    "by_symbol": {
+      "datetime.datetime": 23,
+      "datetime": 22,
+      "datetime.datetime.utcnow": 5
+    }
+  },
+  "fail_on": [
+    "code",
+    "string",
+    "test"
+  ],
+  "ignore_kinds": [
+    "string-mention"
+  ],
+  "ok": false,
+  "files": {
+    "demos/gce_demo.py": {
+      "unexpected": 1
+    },
+    "docs/conf.py": {
+      "unexpected": 2
+    },
+    "docs/examples/storage/create_directory_backup_stream_to_cf.py": {
+      "unexpected": 1
+    },
+    "integration/storage/test_azure_blobs.py": {
+      "unexpected": 1
+    },
+    "libcloud/common/aws.py": {
+      "unexpected": 1
+    },
+    "libcloud/common/google.py": {
+      "unexpected": 1
+    },
+    "libcloud/common/openstack_identity.py": {
+      "unexpected": 1
+    },
+    "libcloud/common/osc.py": {
+      "unexpected": 1
+    },
+    "libcloud/compute/base.py": {
+      "unexpected": 1
+    },
+    "libcloud/compute/drivers/azure.py": {
+      "unexpected": 1
+    },
+    "libcloud/compute/drivers/gandi.py": {
+      "unexpected": 1
+    },
+    "libcloud/compute/drivers/gce.py": {
+      "unexpected": 2
+    },
+    "libcloud/compute/drivers/kamatera.py": {
+      "unexpected": 1
+    },
+    "libcloud/compute/drivers/kubevirt.py": {
+      "unexpected": 1
+    },
+    "libcloud/compute/drivers/linode.py": {
+      "unexpected": 1
+    },
+    "libcloud/compute/drivers/outscale.py": {
+      "unexpected": 1
+    },
+    "libcloud/compute/drivers/vcloud.py": {
+      "unexpected": 1
+    },
+    "libcloud/container/drivers/docker.py": {
+      "unexpected": 1
+    },
+    "libcloud/container/drivers/kubernetes.py": {
+      "unexpected": 1
+    },
+    "libcloud/dns/base.py": {
+      "unexpected": 1
+    },
+    "libcloud/dns/drivers/auroradns.py": {
+      "unexpected": 1
+    },
+    "libcloud/dns/drivers/linode.py": {
+      "unexpected": 1
+    },
+    "libcloud/dns/drivers/route53.py": {
+      "unexpected": 1
+    },
+    "libcloud/loadbalancer/drivers/rackspace.py": {
+      "unexpected": 1
+    },
+    "libcloud/storage/drivers/azure_blobs.py": {
+      "unexpected": 1
+    },
+    "libcloud/storage/drivers/s3.py": {
+      "unexpected": 1
+    },
+    "libcloud/test/common/test_aws.py": {
+      "unexpected": 1
+    },
+    "libcloud/test/common/test_google.py": {
+      "unexpected": 1
+    },
+    "libcloud/test/common/test_openstack_identity.py": {
+      "unexpected": 2
+    },
+    "libcloud/test/common/test_osc.py": {
+      "unexpected": 2
+    },
+    "libcloud/test/compute/test_azure_arm.py": {
+      "unexpected": 1
+    },
+    "libcloud/test/compute/test_digitalocean_v2.py": {
+      "unexpected": 1
+    },
+    "libcloud/test/compute/test_ec2.py": {
+      "unexpected": 1
+    },
+    "libcloud/test/compute/test_gce.py": {
+      "unexpected": 1
+    },
+    "libcloud/test/compute/test_gridscale.py": {
+      "unexpected": 1
+    },
+    "libcloud/test/compute/test_linode_v4.py": {
+      "unexpected": 1
+    },
+    "libcloud/test/compute/test_openstack.py": {
+      "unexpected": 1
+    },
+    "libcloud/test/compute/test_scaleway.py": {
+      "unexpected": 1
+    },
+    "libcloud/test/compute/test_vcloud.py": {
+      "unexpected": 1
+    },
+    "libcloud/test/dns/test_base.py": {
+      "unexpected": 2
+    },
+    "libcloud/test/loadbalancer/test_rackspace.py": {
+      "unexpected": 1
+    },
+    "libcloud/test/test_connection.py": {
+      "unexpected": 2
+    },
+    "libcloud/utils/iso8601.py": {
+      "unexpected": 1
+    },
+    "libcloud/utils/retry.py": {
+      "unexpected": 1
+    }
+  },
+  "unexpected": [
+    {
+      "path": "demos/gce_demo.py",
+      "line": 48,
+      "col": 0,
+      "kind": "import",
+      "category": "code",
+      "symbol": "datetime",
+      "text": "import datetime",
+      "span": [
+        48,
+        48
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "docs/conf.py",
+      "line": 19,
+      "col": 0,
+      "kind": "import",
+      "category": "code",
+      "symbol": "datetime",
+      "text": "import datetime",
+      "span": [
+        19,
+        19
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "docs/conf.py",
+      "line": 59,
+      "col": 6,
+      "kind": "call",
+      "category": "code",
+      "symbol": "datetime.datetime.utcnow",
+      "text": "now = datetime.datetime.utcnow()",
+      "span": [
+        59,
+        59
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "docs/examples/storage/create_directory_backup_stream_to_cf.py",
+      "line": 2,
+      "col": 0,
+      "kind": "from-import",
+      "category": "code",
+      "symbol": "datetime.datetime",
+      "text": "from datetime import datetime",
+      "span": [
+        2,
+        2
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "integration/storage/test_azure_blobs.py",
+      "line": 21,
+      "col": 0,
+      "kind": "import",
+      "category": "test",
+      "symbol": "datetime",
+      "text": "import datetime",
+      "span": [
+        21,
+        21
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/aws.py",
+      "line": 22,
+      "col": 0,
+      "kind": "from-import",
+      "category": "code",
+      "symbol": "datetime.datetime",
+      "text": "from datetime import datetime, timezone",
+      "span": [
+        22,
+        22
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/google.py",
+      "line": 74,
+      "col": 0,
+      "kind": "import",
+      "category": "code",
+      "symbol": "datetime",
+      "text": "import datetime",
+      "span": [
+        74,
+        74
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/openstack_identity.py",
+      "line": 21,
+      "col": 0,
+      "kind": "import",
+      "category": "code",
+      "symbol": "datetime",
+      "text": "import datetime",
+      "span": [
+        21,
+        21
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/osc.py",
+      "line": 18,
+      "col": 0,
+      "kind": "from-import",
+      "category": "code",
+      "symbol": "datetime.datetime",
+      "text": "from datetime import datetime, timezone",
+      "span": [
+        18,
+        18
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/base.py",
+      "line": 28,
+      "col": 0,
+      "kind": "import",
+      "category": "code",
+      "symbol": "datetime",
+      "text": "import datetime",
+      "span": [
+        28,
+        28
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/azure.py",
+      "line": 29,
+      "col": 0,
+      "kind": "from-import",
+      "category": "code",
+      "symbol": "datetime.datetime",
+      "text": "from datetime import datetime",
+      "span": [
+        29,
+        29
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/gandi.py",
+      "line": 19,
+      "col": 0,
+      "kind": "from-import",
+      "category": "code",
+      "symbol": "datetime.datetime",
+      "text": "from datetime import datetime",
+      "span": [
+        19,
+        19
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/gce.py",
+      "line": 22,
+      "col": 0,
+      "kind": "import",
+      "category": "code",
+      "symbol": "datetime",
+      "text": "import datetime",
+      "span": [
+        22,
+        22
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/gce.py",
+      "line": 1916,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "datetime.datetime.utcnow",
+      "text": "return datetime.datetime.utcnow()",
+      "span": [
+        1916,
+        1916
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/kamatera.py",
+      "line": 21,
+      "col": 0,
+      "kind": "import",
+      "category": "code",
+      "symbol": "datetime",
+      "text": "import datetime",
+      "span": [
+        21,
+        21
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/kubevirt.py",
+      "line": 29,
+      "col": 0,
+      "kind": "from-import",
+      "category": "code",
+      "symbol": "datetime.datetime",
+      "text": "from datetime import datetime",
+      "span": [
+        29,
+        29
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/linode.py",
+      "line": 29,
+      "col": 0,
+      "kind": "from-import",
+      "category": "code",
+      "symbol": "datetime.datetime",
+      "text": "from datetime import datetime",
+      "span": [
+        29,
+        29
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/outscale.py",
+      "line": 21,
+      "col": 0,
+      "kind": "from-import",
+      "category": "code",
+      "symbol": "datetime.datetime",
+      "text": "from datetime import datetime",
+      "span": [
+        21,
+        21
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/vcloud.py",
+      "line": 24,
+      "col": 0,
+      "kind": "import",
+      "category": "code",
+      "symbol": "datetime",
+      "text": "import datetime",
+      "span": [
+        24,
+        24
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/docker.py",
+      "line": 20,
+      "col": 0,
+      "kind": "import",
+      "category": "code",
+      "symbol": "datetime",
+      "text": "import datetime",
+      "span": [
+        20,
+        20
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/kubernetes.py",
+      "line": 18,
+      "col": 0,
+      "kind": "import",
+      "category": "code",
+      "symbol": "datetime",
+      "text": "import datetime",
+      "span": [
+        18,
+        18
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/base.py",
+      "line": 17,
+      "col": 0,
+      "kind": "import",
+      "category": "code",
+      "symbol": "datetime",
+      "text": "import datetime",
+      "span": [
+        17,
+        17
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/auroradns.py",
+      "line": 22,
+      "col": 0,
+      "kind": "import",
+      "category": "code",
+      "symbol": "datetime",
+      "text": "import datetime",
+      "span": [
+        22,
+        22
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/linode.py",
+      "line": 18,
+      "col": 0,
+      "kind": "from-import",
+      "category": "code",
+      "symbol": "datetime.datetime",
+      "text": "from datetime import datetime",
+      "span": [
+        18,
+        18
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/route53.py",
+      "line": 22,
+      "col": 0,
+      "kind": "import",
+      "category": "code",
+      "symbol": "datetime",
+      "text": "import datetime",
+      "span": [
+        22,
+        22
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/loadbalancer/drivers/rackspace.py",
+      "line": 16,
+      "col": 0,
+      "kind": "from-import",
+      "category": "code",
+      "symbol": "datetime.datetime",
+      "text": "from datetime import datetime",
+      "span": [
+        16,
+        16
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/storage/drivers/azure_blobs.py",
+      "line": 23,
+      "col": 0,
+      "kind": "from-import",
+      "category": "code",
+      "symbol": "datetime.datetime",
+      "text": "from datetime import datetime, timezone, timedelta",
+      "span": [
+        23,
+        23
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/storage/drivers/s3.py",
+      "line": 22,
+      "col": 0,
+      "kind": "from-import",
+      "category": "code",
+      "symbol": "datetime.datetime",
+      "text": "from datetime import datetime, timezone",
+      "span": [
+        22,
+        22
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/test_connection.py",
+      "line": 20,
+      "col": 0,
+      "kind": "from-import",
+      "category": "test",
+      "symbol": "datetime.datetime",
+      "text": "from datetime import datetime, timedelta",
+      "span": [
+        20,
+        20
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/test_connection.py",
+      "line": 617,
+      "col": 11,
+      "kind": "mock-patch-target",
+      "category": "string",
+      "symbol": "datetime",
+      "text": "@patch(\"libcloud.utils.retry.datetime\")",
+      "span": [
+        616,
+        618
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_aws.py",
+      "line": 18,
+      "col": 0,
+      "kind": "from-import",
+      "category": "test",
+      "symbol": "datetime.datetime",
+      "text": "from datetime import datetime",
+      "span": [
+        18,
+        18
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_google.py",
+      "line": 24,
+      "col": 0,
+      "kind": "import",
+      "category": "test",
+      "symbol": "datetime",
+      "text": "import datetime",
+      "span": [
+        24,
+        24
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_openstack_identity.py",
+      "line": 17,
+      "col": 0,
+      "kind": "import",
+      "category": "test",
+      "symbol": "datetime",
+      "text": "import datetime",
+      "span": [
+        17,
+        17
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_openstack_identity.py",
+      "line": 262,
+      "col": 15,
+      "kind": "call",
+      "category": "test",
+      "symbol": "datetime.datetime.utcnow",
+      "text": "soon = datetime.datetime.utcnow() + datetime.timedelta(",
+      "span": [
+        262,
+        264
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_osc.py",
+      "line": 17,
+      "col": 0,
+      "kind": "from-import",
+      "category": "test",
+      "symbol": "datetime.datetime",
+      "text": "from datetime import datetime",
+      "span": [
+        17,
+        17
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_osc.py",
+      "line": 59,
+      "col": 16,
+      "kind": "call",
+      "category": "test",
+      "symbol": "datetime.datetime.utcnow",
+      "text": "datetime.utcnow().strftime(\"%Y%m%d\")",
+      "span": [
+        57,
+        62
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_azure_arm.py",
+      "line": 20,
+      "col": 0,
+      "kind": "from-import",
+      "category": "test",
+      "symbol": "datetime.datetime",
+      "text": "from datetime import datetime",
+      "span": [
+        20,
+        20
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_digitalocean_v2.py",
+      "line": 17,
+      "col": 0,
+      "kind": "from-import",
+      "category": "test",
+      "symbol": "datetime.datetime",
+      "text": "from datetime import datetime",
+      "span": [
+        17,
+        17
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_ec2.py",
+      "line": 20,
+      "col": 0,
+      "kind": "from-import",
+      "category": "test",
+      "symbol": "datetime.datetime",
+      "text": "from datetime import datetime",
+      "span": [
+        20,
+        20
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_gce.py",
+      "line": 20,
+      "col": 0,
+      "kind": "import",
+      "category": "test",
+      "symbol": "datetime",
+      "text": "import datetime",
+      "span": [
+        20,
+        20
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_gridscale.py",
+      "line": 18,
+      "col": 0,
+      "kind": "from-import",
+      "category": "test",
+      "symbol": "datetime.datetime",
+      "text": "from datetime import datetime",
+      "span": [
+        18,
+        18
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_linode_v4.py",
+      "line": 20,
+      "col": 0,
+      "kind": "from-import",
+      "category": "test",
+      "symbol": "datetime.datetime",
+      "text": "from datetime import datetime",
+      "span": [
+        20,
+        20
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_openstack.py",
+      "line": 19,
+      "col": 0,
+      "kind": "import",
+      "category": "test",
+      "symbol": "datetime",
+      "text": "import datetime",
+      "span": [
+        19,
+        19
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_scaleway.py",
+      "line": 17,
+      "col": 0,
+      "kind": "from-import",
+      "category": "test",
+      "symbol": "datetime.datetime",
+      "text": "from datetime import datetime",
+      "span": [
+        17,
+        17
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_vcloud.py",
+      "line": 19,
+      "col": 0,
+      "kind": "import",
+      "category": "test",
+      "symbol": "datetime",
+      "text": "import datetime",
+      "span": [
+        19,
+        19
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/dns/test_base.py",
+      "line": 17,
+      "col": 0,
+      "kind": "import",
+      "category": "test",
+      "symbol": "datetime",
+      "text": "import datetime",
+      "span": [
+        17,
+        17
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/dns/test_base.py",
+      "line": 86,
+      "col": 14,
+      "kind": "call",
+      "category": "test",
+      "symbol": "datetime.datetime.utcnow",
+      "text": "now = datetime.datetime.utcnow()",
+      "span": [
+        86,
+        86
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 17,
+      "col": 0,
+      "kind": "import",
+      "category": "test",
+      "symbol": "datetime",
+      "text": "import datetime",
+      "span": [
+        17,
+        17
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/utils/iso8601.py",
+      "line": 34,
+      "col": 0,
+      "kind": "from-import",
+      "category": "code",
+      "symbol": "datetime.datetime",
+      "text": "from datetime import tzinfo, datetime, timedelta",
+      "span": [
+        34,
+        34
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/utils/retry.py",
+      "line": 20,
+      "col": 0,
+      "kind": "from-import",
+      "category": "code",
+      "symbol": "datetime.datetime",
+      "text": "from datetime import datetime, timedelta",
+      "span": [
+        20,
+        20
+      ],
+      "reason": "no run given",
+      "fails": true
+    }
+  ],
+  "expected": [],
+  "absent_expected": [],
+  "truncated": false
+}

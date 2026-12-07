@@ -1,0 +1,130 @@
+{
+  "id": "stdlib-method-aliases",
+  "title": "Rename the camelCase and legacy standard-library methods removed in Python 3.9-3.13",
+  "description": "Standard-library methods whose old spellings newer Pythons removed or deprecate: Logger.warn -> Logger.warning (removed in 3.13), Thread.isAlive() -> is_alive() (removed in 3.9), Thread.isDaemon()/setDaemon(x)/getName()/setName(x) -> the .daemon/.name attributes (deprecated in 3.10), Element.getchildren() -> list(elem) and getiterator(tag) -> list(elem.iter(tag)) (removed in 3.9), array.tostring() -> tobytes() (removed in 3.9), ConfigParser.readfp(fp) -> read_file(fp) (removed in 3.12), HTMLParser().unescape(s) -> html.unescape(s) (removed in 3.9). These are calls on instances, which import analysis cannot resolve, so they are whole-file rules (scope=file) in files that import logging, threading, xml.etree.ElementTree, array, configparser or html.parser, and each rule matches only a distinctive shape: .warn( only on a receiver whose last name starts with log/LOG or contains _log (logger, self.log, LOGGER, app_logger; warnings.warn is never matched), getName()/setName() only on a receiver whose name contains 'thread' (or current_thread()), setDaemon/setName only as whole statements, tostring() only without arguments (ElementTree.tostring(elem) keeps working), getchildren/getiterator only on a dotted name. Files that define a method with one of the old names are kept for review (scope=keep): renaming the calls would skip their override. Left for review: array.fromstring(s) (-> frombytes(s); ElementTree.fromstring and numpy.fromstring share the name), .warn( on receivers not named like a logger, getName() on other receivers, and files that use these objects without importing the module (a logger passed in as a parameter). In an offline dry-run plan the import line shows as skipped (\"no rewrite rule\") although the whole-file edit carries the renames. SEMANTIC DIFFERENCES: (1) list(elem) and list(elem.iter(tag)) return new lists, as the old methods did. (2) thread.daemon = x raises RuntimeError on a started thread, as setDaemon did. (3) Logger.warn emitted a DeprecationWarning before delegating to warning(), so the only visible change is that the warning disappears.",
+  "source_api": [
+    "logging.Logger.warn",
+    "logging.LoggerAdapter.warn",
+    "threading.Thread.isAlive",
+    "threading.Thread.isDaemon",
+    "threading.Thread.setDaemon",
+    "threading.Thread.getName",
+    "threading.Thread.setName",
+    "xml.etree.ElementTree.Element.getchildren",
+    "xml.etree.ElementTree.Element.getiterator",
+    "xml.etree.ElementTree.ElementTree.getiterator",
+    "array.array.tostring",
+    "array.array.fromstring",
+    "configparser.RawConfigParser.readfp",
+    "html.parser.HTMLParser.unescape"
+  ],
+  "target_api": [
+    "logging.Logger.warning",
+    "logging.LoggerAdapter.warning",
+    "threading.Thread.is_alive",
+    "threading.Thread.daemon",
+    "threading.Thread.daemon",
+    "threading.Thread.name",
+    "threading.Thread.name",
+    "xml.etree.ElementTree.Element.iter",
+    "xml.etree.ElementTree.Element.iter",
+    "xml.etree.ElementTree.ElementTree.iter",
+    "array.array.tobytes",
+    "array.array.frombytes",
+    "configparser.RawConfigParser.read_file",
+    "html.unescape"
+  ],
+  "rules": [
+    {
+      "scope": "keep",
+      "file_match": "^[ \\t]*def[ \\t]+(?:warn|isAlive|isDaemon|setDaemon|getName|setName|getchildren|getiterator|tostring|readfp|unescape)[ \\t]*\\(",
+      "note": "the file defines a method with one of the old names (a wrapper or a class that mimics the API): renaming the calls would bypass it, review by hand"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<![\\w.])((?:\\w+\\.)*(?:_*(?:log|Log|LOG)|\\w*_(?:log|Log|LOG))\\w*)\\.warn\\(",
+      "replace": "\\1.warning(",
+      "note": "logger.warn( -> logger.warning( (receivers named log*/LOG*/*_log*; warnings.warn is never touched)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=[\\w)\\]]\\.)isAlive\\(\\)",
+      "replace": "is_alive()",
+      "note": "thread.isAlive() -> thread.is_alive() (removed in 3.9)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=[\\w)\\]]\\.)isDaemon\\(\\)",
+      "replace": "daemon",
+      "note": "thread.isDaemon() -> thread.daemon"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "^([ \\t]*)((?:\\w+\\.)*\\w+(?:\\(\\))?)\\.setDaemon\\(([^()\\n]+)\\)[ \\t]*$",
+      "replace": "\\1\\2.daemon = \\3",
+      "note": "t.setDaemon(x) statement -> t.daemon = x"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<![\\w.])((?:\\w+\\.)*(?:\\w*(?:thread|Thread)\\w*(?:\\(\\))?))\\.getName\\(\\)",
+      "replace": "\\1.name",
+      "note": "thread.getName() / current_thread().getName() -> .name (receivers whose name contains 'thread')"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "^([ \\t]*)((?:\\w+\\.)*\\w*(?:thread|Thread)\\w*(?:\\(\\))?)\\.setName\\(([^()\\n]+)\\)[ \\t]*$",
+      "replace": "\\1\\2.name = \\3",
+      "note": "thread.setName(x) statement -> thread.name = x"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<![\\w.])([A-Za-z_][\\w.]*)\\.getchildren\\(\\)",
+      "replace": "list(\\1)",
+      "note": "elem.getchildren() -> list(elem) (removed in 3.9)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<![\\w.])([A-Za-z_][\\w.]*)\\.getiterator\\(([^()\\n]*)\\)",
+      "replace": "list(\\1.iter(\\2))",
+      "note": "elem.getiterator(tag) -> list(elem.iter(tag)) (getiterator returned a list; removed in 3.9)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=[\\w)\\]]\\.)tostring\\(\\)",
+      "replace": "tobytes()",
+      "note": "array.tostring() -> array.tobytes() (zero-argument calls only; ElementTree.tostring(elem) is untouched)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<=[\\w)\\]]\\.)readfp\\(",
+      "replace": "read_file(",
+      "note": "parser.readfp(fp) -> parser.read_file(fp) (removed in 3.12)"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "(?<![\\w.])(?:html\\.parser\\.)?HTMLParser\\(\\)\\.unescape\\(",
+      "replace": "html.unescape(",
+      "note": "HTMLParser().unescape(s) -> html.unescape(s) (removed in 3.9; `import html` is added when missing)"
+    }
+  ],
+  "queries": [
+    "logger.warn(message) deprecated logging call",
+    "thread.isAlive() check whether a worker thread runs",
+    "t.setDaemon(True) daemon thread",
+    "element.getchildren() ElementTree children",
+    "array.tostring() raw bytes of an array",
+    "config.readfp(fp) read an ini file",
+    "HTMLParser().unescape(text) html entities"
+  ]
+}

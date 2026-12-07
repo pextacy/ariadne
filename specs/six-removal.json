@@ -1,0 +1,494 @@
+{
+  "id": "six-removal",
+  "title": "Remove six: Python 2/3 compatibility shims to Python 3 builtins",
+  "description": "Drop the six compatibility layer from a Python-3-only codebase. Type aliases become builtins (six.string_types and six.text_type -> str, six.binary_type -> bytes, six.integer_types -> int, six.class_types -> type), six.iteritems/itervalues/iterkeys(d) and the view* helpers become d.items()/d.values()/d.keys(), six.PY3 -> True and six.PY2 -> False (the dead py2 branch is left for review), class C(six.with_metaclass(Meta, Base)) -> class C(Base, metaclass=Meta), six.u('x') -> 'x', six.b('x') -> b'x', six.next/six.callable and six.moves.range/zip/map/filter/input/xrange -> builtins, six.StringIO/BytesIO -> io. Imports: from six.moves.urllib.parse import X -> from urllib.parse import X (same for request/error/response/robotparser), from six.moves import urllib -> import urllib.error, urllib.parse, urllib.request, from six.moves import configparser/queue/cPickle/http_client -> the py3 module bound to the old name, and from six import string_types -> from builtins import str as string_types. Not mechanical, so left for review: @six.add_metaclass (a decorator over a class body), six.reraise/raise_from, six.ensure_str/text/binary (they decode bytes), fully dotted six.moves.urllib.<sub>.<name> chains (Python 3 needs an explicit import urllib.<sub>), and the plain `import six` line, which stays until the last usage in the file is gone.",
+  "source_api": [
+    "six.string_types",
+    "six.text_type",
+    "six.binary_type",
+    "six.integer_types",
+    "six.class_types",
+    "six.iteritems",
+    "six.itervalues",
+    "six.iterkeys",
+    "six.viewitems",
+    "six.viewkeys",
+    "six.viewvalues",
+    "six.PY2",
+    "six.PY3",
+    "six.with_metaclass",
+    "six.add_metaclass",
+    "six.u",
+    "six.b",
+    "six.next",
+    "six.callable",
+    "six.moves.range",
+    "six.moves.xrange",
+    "six.moves.zip",
+    "six.moves.map",
+    "six.moves.filter",
+    "six.moves.input",
+    "six.moves.urllib",
+    "six.moves.configparser",
+    "six.moves.queue",
+    "six.moves.cPickle",
+    "six.moves.http_client",
+    "six.StringIO",
+    "six.BytesIO",
+    "six.reraise",
+    "six.raise_from",
+    "six.ensure_str",
+    "six.ensure_text",
+    "six.ensure_binary"
+  ],
+  "target_api": [
+    "builtins.str",
+    "builtins.str",
+    "builtins.bytes",
+    "builtins.int",
+    "builtins.type",
+    "builtins.dict.items",
+    "builtins.dict.values",
+    "builtins.dict.keys",
+    "builtins.dict.items",
+    "builtins.dict.keys",
+    "builtins.dict.values",
+    "builtins.False",
+    "builtins.True",
+    "builtins.type",
+    "builtins.type",
+    "builtins.str",
+    "builtins.bytes",
+    "builtins.next",
+    "builtins.callable",
+    "builtins.range",
+    "builtins.range",
+    "builtins.zip",
+    "builtins.map",
+    "builtins.filter",
+    "builtins.input",
+    "urllib",
+    "configparser",
+    "queue",
+    "pickle",
+    "http.client",
+    "io.StringIO",
+    "io.BytesIO",
+    "builtins.BaseException.with_traceback",
+    "builtins.BaseException.__cause__",
+    "builtins.str",
+    "builtins.str",
+    "builtins.bytes"
+  ],
+  "rules": [
+    {
+      "scope": "line",
+      "match": "\\bsix\\.string_types\\b",
+      "replace": "str",
+      "note": "six.string_types -> str (it was the tuple (str,) on py3; isinstance() checks behave the same)"
+    },
+    {
+      "scope": "line",
+      "match": "\\bsix\\.text_type\\b",
+      "replace": "str",
+      "note": "six.text_type -> str"
+    },
+    {
+      "scope": "line",
+      "match": "\\bsix\\.binary_type\\b",
+      "replace": "bytes",
+      "note": "six.binary_type -> bytes"
+    },
+    {
+      "scope": "line",
+      "match": "\\bsix\\.integer_types\\b",
+      "replace": "int",
+      "note": "six.integer_types -> int (it was the tuple (int,) on py3)"
+    },
+    {
+      "scope": "line",
+      "match": "\\bsix\\.class_types\\b",
+      "replace": "type",
+      "note": "six.class_types -> type (it was the tuple (type,) on py3)"
+    },
+    {
+      "scope": "line",
+      "match": "\\bsix\\.(?:iter|view)(items|keys|values)\\(\\s*([\\w.]+(?:\\[[^\\[\\]\\n]*\\]|\\([^()\\n]*\\))*)\\s*\\)",
+      "replace": "\\2.\\1()",
+      "note": "six.iteritems(d) / six.viewitems(d) -> d.items() (py3 views are lazy; same for keys/values)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])(?:iter|view)(items|keys|values)\\(\\s*([\\w.]+(?:\\[[^\\[\\]\\n]*\\]|\\([^()\\n]*\\))*)\\s*\\)",
+      "replace": "\\2.\\1()",
+      "note": "iteritems(d) imported from six -> d.items(); the now unused six import is left for review"
+    },
+    {
+      "scope": "line",
+      "match": "\\bsix\\.PY3\\b",
+      "replace": "True",
+      "note": "six.PY3 -> True (the py2 branch is now dead code: remove it in review)"
+    },
+    {
+      "scope": "line",
+      "match": "\\bsix\\.PY2\\b",
+      "replace": "False",
+      "note": "six.PY2 -> False (the py2 branch is now dead code: remove it in review)"
+    },
+    {
+      "scope": "line",
+      "match": "\\bsix\\.with_metaclass\\(\\s*([\\w.]+)\\s*,\\s*([^()\\n]+?)\\s*\\)",
+      "replace": "\\2, metaclass=\\1",
+      "note": "class C(six.with_metaclass(Meta, Base)) -> class C(Base, metaclass=Meta)"
+    },
+    {
+      "scope": "line",
+      "match": "\\bsix\\.with_metaclass\\(\\s*([\\w.]+)\\s*\\)",
+      "replace": "metaclass=\\1",
+      "note": "class C(six.with_metaclass(Meta)) -> class C(metaclass=Meta)"
+    },
+    {
+      "scope": "line",
+      "match": "\\bsix\\.u\\(\\s*((?:'[^'\\\\\\n]*'|\\\"[^\\\"\\\\\\n]*\\\"))\\s*\\)",
+      "replace": "\\1",
+      "note": "six.u('text') -> 'text' (py3 str literals are already unicode)"
+    },
+    {
+      "scope": "line",
+      "match": "\\bsix\\.b\\(\\s*((?:'[^'\\\\\\n]*'|\\\"[^\\\"\\\\\\n]*\\\"))\\s*\\)",
+      "replace": "b\\1",
+      "note": "six.b('data') -> b'data'"
+    },
+    {
+      "scope": "line",
+      "match": "\\bsix\\.(next|callable)\\(",
+      "replace": "\\1(",
+      "note": "six.next / six.callable -> the builtin"
+    },
+    {
+      "scope": "line",
+      "match": "\\bsix\\.moves\\.(range|zip|map|filter|input)\\b",
+      "replace": "\\1",
+      "note": "six.moves.<builtin> -> the py3 builtin of the same name"
+    },
+    {
+      "scope": "line",
+      "match": "\\bsix\\.moves\\.xrange\\b",
+      "replace": "range",
+      "note": "six.moves.xrange -> range"
+    },
+    {
+      "scope": "line",
+      "match": "\\bsix\\.(StringIO|BytesIO)\\b",
+      "replace": "io.\\1",
+      "note": "six.StringIO / six.BytesIO -> io.StringIO / io.BytesIO"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\s+import\\s+(?=\\(?\\s*(?:integer_types|string_types|binary_type|class_types|text_type|callable|next)(?:\\s+as\\s+\\w+)?(?:\\s*,\\s*(?:integer_types|string_types|binary_type|class_types|text_type|callable|next)(?:\\s+as\\s+\\w+)?)*\\s*,?\\s*\\)?[ \\t]*(?:#.*)?$)",
+      "replace": "\\1from builtins import ",
+      "note": "from six import <names that are py3 builtins> -> from builtins import ... (aliased to the old names)"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+builtins\\s+import\\b[\\s\\S]*?)(?<![\\w.])string_types(\\s+as\\s+\\w+)",
+      "replace": "\\1str\\2",
+      "note": "from six import string_types as X -> from builtins import str as X"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+builtins\\s+import\\b[\\s\\S]*?)(?<![\\w.])string_types\\b(?!\\s+as\\b)",
+      "replace": "\\1str as string_types",
+      "note": "from six import string_types -> from builtins import str as string_types"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+builtins\\s+import\\b[\\s\\S]*?)(?<![\\w.])text_type(\\s+as\\s+\\w+)",
+      "replace": "\\1str\\2",
+      "note": "from six import text_type as X -> from builtins import str as X"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+builtins\\s+import\\b[\\s\\S]*?)(?<![\\w.])text_type\\b(?!\\s+as\\b)",
+      "replace": "\\1str as text_type",
+      "note": "from six import text_type -> from builtins import str as text_type"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+builtins\\s+import\\b[\\s\\S]*?)(?<![\\w.])binary_type(\\s+as\\s+\\w+)",
+      "replace": "\\1bytes\\2",
+      "note": "from six import binary_type as X -> from builtins import bytes as X"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+builtins\\s+import\\b[\\s\\S]*?)(?<![\\w.])binary_type\\b(?!\\s+as\\b)",
+      "replace": "\\1bytes as binary_type",
+      "note": "from six import binary_type -> from builtins import bytes as binary_type"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+builtins\\s+import\\b[\\s\\S]*?)(?<![\\w.])integer_types(\\s+as\\s+\\w+)",
+      "replace": "\\1int\\2",
+      "note": "from six import integer_types as X -> from builtins import int as X"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+builtins\\s+import\\b[\\s\\S]*?)(?<![\\w.])integer_types\\b(?!\\s+as\\b)",
+      "replace": "\\1int as integer_types",
+      "note": "from six import integer_types -> from builtins import int as integer_types"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+builtins\\s+import\\b[\\s\\S]*?)(?<![\\w.])class_types(\\s+as\\s+\\w+)",
+      "replace": "\\1type\\2",
+      "note": "from six import class_types as X -> from builtins import type as X"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+builtins\\s+import\\b[\\s\\S]*?)(?<![\\w.])class_types\\b(?!\\s+as\\b)",
+      "replace": "\\1type as class_types",
+      "note": "from six import class_types -> from builtins import type as class_types"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+(?=\\(?\\s*(?:raw_input|xrange|filter|range|input|zip|map)(?:\\s+as\\s+\\w+)?(?:\\s*,\\s*(?:raw_input|xrange|filter|range|input|zip|map)(?:\\s+as\\s+\\w+)?)*\\s*,?\\s*\\)?[ \\t]*(?:#.*)?$)",
+      "replace": "\\1from builtins import ",
+      "note": "from six.moves import range, zip, ... -> from builtins import ..."
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+builtins\\s+import\\b[\\s\\S]*?)(?<![\\w.])xrange(\\s+as\\s+\\w+)",
+      "replace": "\\1range\\2",
+      "note": "from six import xrange as X -> from builtins import range as X"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+builtins\\s+import\\b[\\s\\S]*?)(?<![\\w.])xrange\\b(?!\\s+as\\b)",
+      "replace": "\\1range as xrange",
+      "note": "from six import xrange -> from builtins import range as xrange"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+builtins\\s+import\\b[\\s\\S]*?)(?<![\\w.])raw_input(\\s+as\\s+\\w+)",
+      "replace": "\\1input\\2",
+      "note": "from six import raw_input as X -> from builtins import input as X"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+builtins\\s+import\\b[\\s\\S]*?)(?<![\\w.])raw_input\\b(?!\\s+as\\b)",
+      "replace": "\\1input as raw_input",
+      "note": "from six import raw_input -> from builtins import input as raw_input"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\.urllib\\.(parse|request|error|response|robotparser)(\\s+import\\b)",
+      "replace": "\\1from urllib.\\2\\3",
+      "note": "from six.moves.urllib.<sub> import ... -> from urllib.<sub> import ..."
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+urllib[ \\t]*$",
+      "replace": "\\1import urllib.error, urllib.parse, urllib.request",
+      "note": "from six.moves import urllib -> import urllib.error, urllib.parse, urllib.request"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+urllib\\s+as\\s+(\\w+)[ \\t]*$",
+      "replace": "\\1import urllib.error, urllib.parse, urllib.request\\n\\1\\2 = urllib",
+      "note": "from six.moves import urllib as X -> import urllib.<subs>; X = urllib"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+configparser\\s+as\\s+(\\w+)[ \\t]*$",
+      "replace": "\\1import configparser as \\2",
+      "note": "from six.moves import configparser as X -> import configparser as X"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+configparser[ \\t]*$",
+      "replace": "\\1import configparser",
+      "note": "from six.moves import configparser -> import configparser"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+queue\\s+as\\s+(\\w+)[ \\t]*$",
+      "replace": "\\1import queue as \\2",
+      "note": "from six.moves import queue as X -> import queue as X"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+queue[ \\t]*$",
+      "replace": "\\1import queue",
+      "note": "from six.moves import queue -> import queue"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+reprlib\\s+as\\s+(\\w+)[ \\t]*$",
+      "replace": "\\1import reprlib as \\2",
+      "note": "from six.moves import reprlib as X -> import reprlib as X"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+reprlib[ \\t]*$",
+      "replace": "\\1import reprlib",
+      "note": "from six.moves import reprlib -> import reprlib"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+copyreg\\s+as\\s+(\\w+)[ \\t]*$",
+      "replace": "\\1import copyreg as \\2",
+      "note": "from six.moves import copyreg as X -> import copyreg as X"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+copyreg[ \\t]*$",
+      "replace": "\\1import copyreg",
+      "note": "from six.moves import copyreg -> import copyreg"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+socketserver\\s+as\\s+(\\w+)[ \\t]*$",
+      "replace": "\\1import socketserver as \\2",
+      "note": "from six.moves import socketserver as X -> import socketserver as X"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+socketserver[ \\t]*$",
+      "replace": "\\1import socketserver",
+      "note": "from six.moves import socketserver -> import socketserver"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+builtins\\s+as\\s+(\\w+)[ \\t]*$",
+      "replace": "\\1import builtins as \\2",
+      "note": "from six.moves import builtins as X -> import builtins as X"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+builtins[ \\t]*$",
+      "replace": "\\1import builtins",
+      "note": "from six.moves import builtins -> import builtins"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+_thread\\s+as\\s+(\\w+)[ \\t]*$",
+      "replace": "\\1import _thread as \\2",
+      "note": "from six.moves import _thread as X -> import _thread as X"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+_thread[ \\t]*$",
+      "replace": "\\1import _thread",
+      "note": "from six.moves import _thread -> import _thread"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+cPickle\\s+as\\s+(\\w+)[ \\t]*$",
+      "replace": "\\1import pickle as \\2",
+      "note": "from six.moves import cPickle as X -> import pickle as X"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+cPickle[ \\t]*$",
+      "replace": "\\1import pickle as cPickle",
+      "note": "from six.moves import cPickle -> import pickle as cPickle"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+http_client\\s+as\\s+(\\w+)[ \\t]*$",
+      "replace": "\\1import http.client as \\2",
+      "note": "from six.moves import http_client as X -> import http.client as X"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+http_client[ \\t]*$",
+      "replace": "\\1import http.client as http_client",
+      "note": "from six.moves import http_client -> import http.client as http_client"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+http_cookies\\s+as\\s+(\\w+)[ \\t]*$",
+      "replace": "\\1import http.cookies as \\2",
+      "note": "from six.moves import http_cookies as X -> import http.cookies as X"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+http_cookies[ \\t]*$",
+      "replace": "\\1import http.cookies as http_cookies",
+      "note": "from six.moves import http_cookies -> import http.cookies as http_cookies"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+http_cookiejar\\s+as\\s+(\\w+)[ \\t]*$",
+      "replace": "\\1import http.cookiejar as \\2",
+      "note": "from six.moves import http_cookiejar as X -> import http.cookiejar as X"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+http_cookiejar[ \\t]*$",
+      "replace": "\\1import http.cookiejar as http_cookiejar",
+      "note": "from six.moves import http_cookiejar -> import http.cookiejar as http_cookiejar"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+html_parser\\s+as\\s+(\\w+)[ \\t]*$",
+      "replace": "\\1import html.parser as \\2",
+      "note": "from six.moves import html_parser as X -> import html.parser as X"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+html_parser[ \\t]*$",
+      "replace": "\\1import html.parser as html_parser",
+      "note": "from six.moves import html_parser -> import html.parser as html_parser"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+html_entities\\s+as\\s+(\\w+)[ \\t]*$",
+      "replace": "\\1import html.entities as \\2",
+      "note": "from six.moves import html_entities as X -> import html.entities as X"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+html_entities[ \\t]*$",
+      "replace": "\\1import html.entities as html_entities",
+      "note": "from six.moves import html_entities -> import html.entities as html_entities"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+urllib_parse\\s+as\\s+(\\w+)[ \\t]*$",
+      "replace": "\\1import urllib.parse as \\2",
+      "note": "from six.moves import urllib_parse as X -> import urllib.parse as X"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+urllib_parse[ \\t]*$",
+      "replace": "\\1import urllib.parse as urllib_parse",
+      "note": "from six.moves import urllib_parse -> import urllib.parse as urllib_parse"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+urllib_error\\s+as\\s+(\\w+)[ \\t]*$",
+      "replace": "\\1import urllib.error as \\2",
+      "note": "from six.moves import urllib_error as X -> import urllib.error as X"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+six\\.moves\\s+import\\s+urllib_error[ \\t]*$",
+      "replace": "\\1import urllib.error as urllib_error",
+      "note": "from six.moves import urllib_error -> import urllib.error as urllib_error"
+    }
+  ],
+  "queries": [
+    "import six compatibility layer",
+    "isinstance check against six.string_types or six.text_type",
+    "six.iteritems over a dict",
+    "six.moves.urllib.parse import urlencode quote urlparse",
+    "if six.PY2 / six.PY3 version branch",
+    "class defined with six.with_metaclass or @six.add_metaclass",
+    "from six.moves import range zip map input",
+    "six.moves configparser queue cPickle http_client",
+    "six.u unicode literal or six.b bytes literal",
+    "six.reraise or six.raise_from exception chaining",
+    "six listed as a dependency in requirements.txt, setup.py or pyproject.toml"
+  ]
+}

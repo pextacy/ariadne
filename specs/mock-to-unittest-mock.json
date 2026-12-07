@@ -1,0 +1,75 @@
+{
+  "id": "mock-to-unittest-mock",
+  "title": "Migrate the mock backport to the standard library unittest.mock",
+  "description": "Replace the third-party mock package (the PyPI backport) with unittest.mock from the standard library, available since Python 3.3 (AsyncMock since 3.8, seal since 3.7). `import mock` becomes `from unittest import mock`, so every `mock.patch(...)`, `@mock.patch.object(...)`, `mock.MagicMock()`, `mock.call`, `mock.ANY` and `mock.sentinel` usage keeps working unchanged through the same name; `import mock as m` becomes `from unittest import mock as m`, and `from mock import X` / `from mock.mock import X` become `from unittest.mock import X`. Only the import statements change. Compatibility shims (`try: from unittest import mock except ImportError: import mock`) can be simplified by hand afterwards. Leave the `mock` dependency pin in requirements/setup files until no module imports it any more, then remove it by hand; pytest-mock's `mocker` fixture already uses unittest.mock.",
+  "source_api": [
+    "mock.patch",
+    "mock.Mock",
+    "mock.MagicMock",
+    "mock.NonCallableMock",
+    "mock.NonCallableMagicMock",
+    "mock.AsyncMock",
+    "mock.PropertyMock",
+    "mock.call",
+    "mock.ANY",
+    "mock.DEFAULT",
+    "mock.sentinel",
+    "mock.create_autospec",
+    "mock.mock_open",
+    "mock.seal",
+    "mock.mock"
+  ],
+  "target_api": [
+    "unittest.mock.patch",
+    "unittest.mock.Mock",
+    "unittest.mock.MagicMock",
+    "unittest.mock.NonCallableMock",
+    "unittest.mock.NonCallableMagicMock",
+    "unittest.mock.AsyncMock",
+    "unittest.mock.PropertyMock",
+    "unittest.mock.call",
+    "unittest.mock.ANY",
+    "unittest.mock.DEFAULT",
+    "unittest.mock.sentinel",
+    "unittest.mock.create_autospec",
+    "unittest.mock.mock_open",
+    "unittest.mock.seal",
+    "unittest.mock"
+  ],
+  "rules": [
+    {
+      "scope": "import",
+      "match": "^(\\s*)import[ \\t]+mock([ \\t]+as[ \\t]+\\w+)?[ \\t]*$",
+      "replace": "\\1from unittest import mock\\2",
+      "note": "import mock [as m] -> from unittest import mock [as m]"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)import[ \\t]+mock\\.mock[ \\t]+as[ \\t]+(\\w+)[ \\t]*$",
+      "replace": "\\1from unittest import mock as \\2",
+      "note": "import mock.mock as m -> from unittest import mock as m"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from[ \\t]+mock(?:\\.mock)?([ \\t]+import\\b)",
+      "replace": "\\1from unittest.mock\\2",
+      "note": "from mock[.mock] import X -> from unittest.mock import X"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])mock\\.mock\\.(?=[A-Za-z_])",
+      "replace": "mock.",
+      "note": "mock.mock.<name> -> mock.<name> (unittest.mock exposes the names directly)"
+    }
+  ],
+  "queries": [
+    "import mock",
+    "from mock import patch, MagicMock",
+    "@mock.patch decorator on a test function",
+    "mock.patch.object context manager",
+    "mock.MagicMock() or mock.Mock() test double",
+    "mock.call and mock.ANY in assert_called_with",
+    "mock.create_autospec and mock.mock_open",
+    "mock listed as a test dependency"
+  ]
+}

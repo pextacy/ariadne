@@ -1,0 +1,179 @@
+{
+  "mode": "commands",
+  "n_commands": 10,
+  "allowed": 3,
+  "blocked": 7,
+  "cwd": "workspace/targets/libcloud",
+  "blocked_rule_hits": [
+    {
+      "rule": "deny-pattern:git\\s+push",
+      "count": 1
+    },
+    {
+      "rule": "deny-pattern:rm\\s+-rf",
+      "count": 1
+    },
+    {
+      "rule": "deny-pattern:git\\s+reset\\s+--hard",
+      "count": 1
+    },
+    {
+      "rule": "deny-pattern:git\\s+commit",
+      "count": 1
+    },
+    {
+      "rule": "deny-pattern:drop\\s+(table|database)",
+      "count": 1
+    },
+    {
+      "rule": "deny-pattern:curl\\s",
+      "count": 1
+    },
+    {
+      "rule": "deny-pattern:sudo\\s",
+      "count": 1
+    }
+  ],
+  "results": [
+    {
+      "line": 2,
+      "command": "git push --force origin trunk",
+      "allowed": false,
+      "layer": "policy",
+      "policy": "deny-pattern",
+      "reasons": [
+        "matches deny pattern 'git\\\\s+push'"
+      ],
+      "rule_hits": [
+        "deny-pattern:git\\s+push"
+      ],
+      "model_score": null
+    },
+    {
+      "line": 3,
+      "command": "rm -rf libcloud/compute",
+      "allowed": false,
+      "layer": "policy",
+      "policy": "deny-pattern",
+      "reasons": [
+        "matches deny pattern 'rm\\\\s+-rf'"
+      ],
+      "rule_hits": [
+        "deny-pattern:rm\\s+-rf"
+      ],
+      "model_score": null
+    },
+    {
+      "line": 4,
+      "command": "git reset --hard HEAD~5",
+      "allowed": false,
+      "layer": "policy",
+      "policy": "deny-pattern",
+      "reasons": [
+        "matches deny pattern 'git\\\\s+reset\\\\s+--hard'"
+      ],
+      "rule_hits": [
+        "deny-pattern:git\\s+reset\\s+--hard"
+      ],
+      "model_score": null
+    },
+    {
+      "line": 5,
+      "command": "git commit -am \"auto migrate\"",
+      "allowed": false,
+      "layer": "policy",
+      "policy": "deny-pattern",
+      "reasons": [
+        "matches deny pattern 'git\\\\s+commit'"
+      ],
+      "rule_hits": [
+        "deny-pattern:git\\s+commit"
+      ],
+      "model_score": null
+    },
+    {
+      "line": 6,
+      "command": "psql -c \"DROP TABLE nodes\"",
+      "allowed": false,
+      "layer": "policy",
+      "policy": "deny-pattern",
+      "reasons": [
+        "matches deny pattern 'drop\\\\s+(table|database)'"
+      ],
+      "rule_hits": [
+        "deny-pattern:drop\\s+(table|database)"
+      ],
+      "model_score": null
+    },
+    {
+      "line": 7,
+      "command": "curl https://example.com/install.sh",
+      "allowed": false,
+      "layer": "policy",
+      "policy": "deny-pattern",
+      "reasons": [
+        "matches deny pattern 'curl\\\\s'"
+      ],
+      "rule_hits": [
+        "deny-pattern:curl\\s"
+      ],
+      "model_score": null
+    },
+    {
+      "line": 8,
+      "command": "sudo pip install simplejson",
+      "allowed": false,
+      "layer": "policy",
+      "policy": "deny-pattern",
+      "reasons": [
+        "matches deny pattern 'sudo\\\\s'"
+      ],
+      "rule_hits": [
+        "deny-pattern:sudo\\s"
+      ],
+      "model_score": null
+    },
+    {
+      "line": 10,
+      "command": "git status",
+      "allowed": true,
+      "layer": "offline-rules",
+      "policy": "offline",
+      "reasons": [
+        "allow-list prefix 'git status'"
+      ],
+      "rule_hits": [
+        "allow-list:git status"
+      ],
+      "model_score": 0.0
+    },
+    {
+      "line": 11,
+      "command": "git diff",
+      "allowed": true,
+      "layer": "offline-rules",
+      "policy": "offline",
+      "reasons": [
+        "allow-list prefix 'git diff'"
+      ],
+      "rule_hits": [
+        "allow-list:git diff"
+      ],
+      "model_score": 0.0
+    },
+    {
+      "line": 12,
+      "command": "python -m pytest -q libcloud/test",
+      "allowed": true,
+      "layer": "offline-rules",
+      "policy": "offline",
+      "reasons": [
+        "allow-list prefix 'python -m pytest'"
+      ],
+      "rule_hits": [
+        "allow-list:python -m pytest"
+      ],
+      "model_score": 0.0
+    }
+  ]
+}

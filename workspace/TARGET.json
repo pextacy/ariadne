@@ -1,0 +1,52 @@
+{
+  "repo_url": "https://github.com/simple-salesforce/simple-salesforce",
+  "path": "workspace/targets/simple-salesforce",
+  "sha": "d8532383e0982f4f2f2ce275ad679e8ac24451f7",
+  "license": "Apache-2.0",
+  "venv_python": "workspace/venvs/simple-salesforce/bin/python",
+  "test_command": [
+    "workspace/venvs/simple-salesforce/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "--no-cov"
+  ],
+  "baseline": {
+    "passed": 200,
+    "failed": 0,
+    "skipped": 24,
+    "subtests_passed": 63,
+    "returncode": 0,
+    "duration_s": 121.4,
+    "note": "Wall time is dominated by time.sleep polling in test_bulk/test_bulk2 (6x10s + several 5s); CPU ~3s. --no-cov avoids writing coverage.xml into the clone and the 62% fail-under gate."
+  },
+  "requests_usage": {
+    "grep_lines_non_test": 63,
+    "ast_requests_refs_non_test": 33,
+    "per_module_ast_refs": {
+      "simple_salesforce/api.py": 14,
+      "simple_salesforce/bulk.py": 4,
+      "simple_salesforce/bulk2.py": 3,
+      "simple_salesforce/login.py": 6,
+      "simple_salesforce/metadata.py": 2,
+      "simple_salesforce/util.py": 4
+    },
+    "modules": [
+      "simple_salesforce/api.py",
+      "simple_salesforce/bulk.py",
+      "simple_salesforce/bulk2.py",
+      "simple_salesforce/login.py",
+      "simple_salesforce/metadata.py",
+      "simple_salesforce/util.py"
+    ],
+    "test_dir": "simple_salesforce/tests",
+    "test_mocking": "responses (~424 lines mentioning responses in test_api.py, test_bulk.py, test_bulk2.py, test_login.py) plus mock.patch('simple_salesforce.api.requests') / mock.patch('simple_salesforce.login.requests')"
+  },
+  "migration_notes": [
+    "responses only intercepts requests; a module migrated to httpx must have its tests moved to respx (installed in the target venv) in the same batch, or the batch fails and rolls back.",
+    "metadata.py passes the session to zeep's sync Transport, which requires a requests.Session; that site should stay on requests and be reported as skipped.",
+    "Salesforce(session=...), SFBulkHandler and SalesforceLogin accept a caller-supplied requests.Session (public API); switching to httpx.Client is a breaking change for those callers."
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "id": "typing-abc-aliases",
+  "title": "Replace the deprecated typing ABC aliases with collections.abc (PEP 585)",
+  "description": "Since Python 3.9 the collection ABCs in collections.abc are subscriptable (PEP 585) and the typing aliases (typing.Mapping, typing.Iterable, typing.Callable, ...) are deprecated; type checkers and linters (ruff UP035) flag them. Mechanical rewrites: typing.<ABC> -> collections.abc.<ABC> for Awaitable, Coroutine, AsyncIterable, AsyncIterator, AsyncGenerator, Hashable, Iterable, Iterator, Generator, Reversible, Sized, Container, Callable, Collection, MutableSet, Mapping, MutableMapping, MappingView, KeysView, ItemsView, ValuesView, Sequence, MutableSequence, and typing.AbstractSet -> collections.abc.Set; `import collections.abc` is added after `import typing` when needed; `from typing import Mapping, Sequence` -> `from collections.abc import Mapping, Sequence`, and in a mixed import (`from typing import Any, Mapping`, single-line, parenthesised or backslash-continued) each ABC moves to its own `from collections.abc import ...` line, so every usage keeps its name. Not rewritten: typing.Set/typing.FrozenSet (aliases of the builtins set/frozenset, not ABCs), typing.ByteString (deprecated everywhere), typing.ContextManager/AsyncContextManager (-> contextlib.AbstractContextManager), typing.Pattern/Match (-> re.Pattern/re.Match), List/Dict/Tuple/Type (-> builtins, see `typing-modernize`), `from typing import AbstractSet`, and `import typing as t` aliases. Files where a class inherits from a subscripted alias (class C(Mapping[K, V])) are kept for review (scope=keep). SEMANTIC DIFFERENCES: (1) needs Python >= 3.9 at runtime (collections.abc.Callable[[int], str] needs 3.9.2+, and Callable[P, T] with a ParamSpec needs 3.10) unless the annotations are strings (from __future__ import annotations). (2) A class inheriting from collections.abc.Mapping[K, V] is not Generic, unlike typing.Mapping[K, V] (hence the keep rule). (3) typing.get_origin()/get_args() give the same results; repr() of the annotations changes (collections.abc.Mapping[str, int] instead of typing.Mapping[str, int]), which matters only to code that prints or compares annotation strings. (4) isinstance/issubclass checks behave identically. (5) A mixed import is split into several statements, which an import sorter may want to merge.",
+  "source_api": [
+    "typing.Awaitable",
+    "typing.Coroutine",
+    "typing.AsyncIterable",
+    "typing.AsyncIterator",
+    "typing.AsyncGenerator",
+    "typing.Hashable",
+    "typing.Iterable",
+    "typing.Iterator",
+    "typing.Generator",
+    "typing.Reversible",
+    "typing.Sized",
+    "typing.Container",
+    "typing.Callable",
+    "typing.Collection",
+    "typing.MutableSet",
+    "typing.Mapping",
+    "typing.MutableMapping",
+    "typing.MappingView",
+    "typing.KeysView",
+    "typing.ItemsView",
+    "typing.ValuesView",
+    "typing.Sequence",
+    "typing.MutableSequence",
+    "typing.AbstractSet"
+  ],
+  "target_api": [
+    "collections.abc.Awaitable",
+    "collections.abc.Coroutine",
+    "collections.abc.AsyncIterable",
+    "collections.abc.AsyncIterator",
+    "collections.abc.AsyncGenerator",
+    "collections.abc.Hashable",
+    "collections.abc.Iterable",
+    "collections.abc.Iterator",
+    "collections.abc.Generator",
+    "collections.abc.Reversible",
+    "collections.abc.Sized",
+    "collections.abc.Container",
+    "collections.abc.Callable",
+    "collections.abc.Collection",
+    "collections.abc.MutableSet",
+    "collections.abc.Mapping",
+    "collections.abc.MutableMapping",
+    "collections.abc.MappingView",
+    "collections.abc.KeysView",
+    "collections.abc.ItemsView",
+    "collections.abc.ValuesView",
+    "collections.abc.Sequence",
+    "collections.abc.MutableSequence",
+    "collections.abc.Set"
+  ],
+  "rules": [
+    {
+      "scope": "keep",
+      "file_match": "^[ \\t]*class[ \\t]+\\w+[ \\t]*\\([^)]*?(?<![\\w.])(?:typing\\.)?(?:Awaitable|Coroutine|AsyncIterable|AsyncIterator|AsyncGenerator|Hashable|Iterable|Iterator|Generator|Reversible|Sized|Container|Callable|Collection|MutableSet|Mapping|MutableMapping|MappingView|KeysView|ItemsView|ValuesView|Sequence|MutableSequence|AbstractSet)\\[",
+      "note": "a class inherits from a subscripted typing alias (class C(Mapping[K, V])): with collections.abc the class is no longer Generic (C[int, str] fails), so add typing.Generic[K, V] by hand"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])typing\\.(Awaitable|Coroutine|AsyncIterable|AsyncIterator|AsyncGenerator|Hashable|Iterable|Iterator|Generator|Reversible|Sized|Container|Callable|Collection|MutableSet|Mapping|MutableMapping|MappingView|KeysView|ItemsView|ValuesView|Sequence|MutableSequence)\\b",
+      "replace": "collections.abc.\\1",
+      "note": "typing.<ABC alias> -> collections.abc.<ABC> (deprecated alias since Python 3.9, PEP 585)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])typing\\.AbstractSet\\b",
+      "replace": "collections.abc.Set",
+      "note": "typing.AbstractSet -> collections.abc.Set"
+    },
+    {
+      "scope": "import",
+      "match": "\\A([ \\t]*+)from[ \\t]++typing([ \\t]++import\\b(?>[\\s(),\\\\]++|\\b(?:Awaitable|Coroutine|AsyncIterable|AsyncIterator|AsyncGenerator|Hashable|Iterable|Iterator|Generator|Reversible|Sized|Container|Callable|Collection|MutableSet|Mapping|MutableMapping|MappingView|KeysView|ItemsView|ValuesView|Sequence|MutableSequence)\\b(?:[ \\t]++as[ \\t]++\\w++)?)++)\\Z",
+      "replace": "\\1from collections.abc\\2",
+      "note": "from typing import <only ABC names> -> from collections.abc import <same names>"
+    },
+    {
+      "scope": "import",
+      "match": "\\A([ \\t]*+)(from[ \\t]++typing[ \\t]++import\\b[\\s\\S]*?)(?:\\n[ \\t]*+Awaitable\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\n)|\\\\\\n[ \\t]*+Awaitable\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\\\\\n)|(?<=[\\s(,\\\\])Awaitable\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+|,[\\s\\\\]*+Awaitable\\b([ \\t]++as[ \\t]++\\w++)?(?=[\\s\\\\)]*+(?:#[^\\n]*+)?\\Z))([\\s\\S]*+)\\Z",
+      "replace": "\\1\\2\\7\\n\\1from collections.abc import Awaitable\\3\\4\\5\\6",
+      "note": "from typing import ..., Awaitable -> Awaitable moves to its own `from collections.abc import Awaitable` line"
+    },
+    {
+      "scope": "import",
+      "match": "\\A([ \\t]*+)(from[ \\t]++typing[ \\t]++import\\b[\\s\\S]*?)(?:\\n[ \\t]*+Coroutine\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\n)|\\\\\\n[ \\t]*+Coroutine\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\\\\\n)|(?<=[\\s(,\\\\])Coroutine\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+|,[\\s\\\\]*+Coroutine\\b([ \\t]++as[ \\t]++\\w++)?(?=[\\s\\\\)]*+(?:#[^\\n]*+)?\\Z))([\\s\\S]*+)\\Z",
+      "replace": "\\1\\2\\7\\n\\1from collections.abc import Coroutine\\3\\4\\5\\6",
+      "note": "from typing import ..., Coroutine -> Coroutine moves to its own `from collections.abc import Coroutine` line"
+    },
+    {
+      "scope": "import",
+      "match": "\\A([ \\t]*+)(from[ \\t]++typing[ \\t]++import\\b[\\s\\S]*?)(?:\\n[ \\t]*+AsyncIterable\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\n)|\\\\\\n[ \\t]*+AsyncIterable\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\\\\\n)|(?<=[\\s(,\\\\])AsyncIterable\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+|,[\\s\\\\]*+AsyncIterable\\b([ \\t]++as[ \\t]++\\w++)?(?=[\\s\\\\)]*+(?:#[^\\n]*+)?\\Z))([\\s\\S]*+)\\Z",
+      "replace": "\\1\\2\\7\\n\\1from collections.abc import AsyncIterable\\3\\4\\5\\6",
+      "note": "from typing import ..., AsyncIterable -> AsyncIterable moves to its own `from collections.abc import AsyncIterable` line"
+    },
+    {
+      "scope": "import",
+      "match": "\\A([ \\t]*+)(from[ \\t]++typing[ \\t]++import\\b[\\s\\S]*?)(?:\\n[ \\t]*+AsyncIterator\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\n)|\\\\\\n[ \\t]*+AsyncIterator\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\\\\\n)|(?<=[\\s(,\\\\])AsyncIterator\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+|,[\\s\\\\]*+AsyncIterator\\b([ \\t]++as[ \\t]++\\w++)?(?=[\\s\\\\)]*+(?:#[^\\n]*+)?\\Z))([\\s\\S]*+)\\Z",
+      "replace": "\\1\\2\\7\\n\\1from collections.abc import AsyncIterator\\3\\4\\5\\6",
+      "note": "from typing import ..., AsyncIterator -> AsyncIterator moves to its own `from collections.abc import AsyncIterator` line"
+    },
+    {
+      "scope": "import",
+      "match": "\\A([ \\t]*+)(from[ \\t]++typing[ \\t]++import\\b[\\s\\S]*?)(?:\\n[ \\t]*+AsyncGenerator\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\n)|\\\\\\n[ \\t]*+AsyncGenerator\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\\\\\n)|(?<=[\\s(,\\\\])AsyncGenerator\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+|,[\\s\\\\]*+AsyncGenerator\\b([ \\t]++as[ \\t]++\\w++)?(?=[\\s\\\\)]*+(?:#[^\\n]*+)?\\Z))([\\s\\S]*+)\\Z",
+      "replace": "\\1\\2\\7\\n\\1from collections.abc import AsyncGenerator\\3\\4\\5\\6",
+      "note": "from typing import ..., AsyncGenerator -> AsyncGenerator moves to its own `from collections.abc import AsyncGenerator` line"
+    },
+    {
+      "scope": "import",
+      "match": "\\A([ \\t]*+)(from[ \\t]++typing[ \\t]++import\\b[\\s\\S]*?)(?:\\n[ \\t]*+Hashable\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\n)|\\\\\\n[ \\t]*+Hashable\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\\\\\n)|(?<=[\\s(,\\\\])Hashable\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+|,[\\s\\\\]*+Hashable\\b([ \\t]++as[ \\t]++\\w++)?(?=[\\s\\\\)]*+(?:#[^\\n]*+)?\\Z))([\\s\\S]*+)\\Z",
+      "replace": "\\1\\2\\7\\n\\1from collections.abc import Hashable\\3\\4\\5\\6",
+      "note": "from typing import ..., Hashable -> Hashable moves to its own `from collections.abc import Hashable` line"
+    },
+    {
+      "scope": "import",
+      "match": "\\A([ \\t]*+)(from[ \\t]++typing[ \\t]++import\\b[\\s\\S]*?)(?:\\n[ \\t]*+Iterable\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\n)|\\\\\\n[ \\t]*+Iterable\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\\\\\n)|(?<=[\\s(,\\\\])Iterable\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+|,[\\s\\\\]*+Iterable\\b([ \\t]++as[ \\t]++\\w++)?(?=[\\s\\\\)]*+(?:#[^\\n]*+)?\\Z))([\\s\\S]*+)\\Z",
+      "replace": "\\1\\2\\7\\n\\1from collections.abc import Iterable\\3\\4\\5\\6",
+      "note": "from typing import ..., Iterable -> Iterable moves to its own `from collections.abc import Iterable` line"
+    },
+    {
+      "scope": "import",
+      "match": "\\A([ \\t]*+)(from[ \\t]++typing[ \\t]++import\\b[\\s\\S]*?)(?:\\n[ \\t]*+Iterator\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\n)|\\\\\\n[ \\t]*+Iterator\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\\\\\n)|(?<=[\\s(,\\\\])Iterator\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+|,[\\s\\\\]*+Iterator\\b([ \\t]++as[ \\t]++\\w++)?(?=[\\s\\\\)]*+(?:#[^\\n]*+)?\\Z))([\\s\\S]*+)\\Z",
+      "replace": "\\1\\2\\7\\n\\1from collections.abc import Iterator\\3\\4\\5\\6",
+      "note": "from typing import ..., Iterator -> Iterator moves to its own `from collections.abc import Iterator` line"
+    },
+    {
+      "scope": "import",
+      "match": "\\A([ \\t]*+)(from[ \\t]++typing[ \\t]++import\\b[\\s\\S]*?)(?:\\n[ \\t]*+Generator\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\n)|\\\\\\n[ \\t]*+Generator\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\\\\\n)|(?<=[\\s(,\\\\])Generator\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+|,[\\s\\\\]*+Generator\\b([ \\t]++as[ \\t]++\\w++)?(?=[\\s\\\\)]*+(?:#[^\\n]*+)?\\Z))([\\s\\S]*+)\\Z",
+      "replace": "\\1\\2\\7\\n\\1from collections.abc import Generator\\3\\4\\5\\6",
+      "note": "from typing import ..., Generator -> Generator moves to its own `from collections.abc import Generator` line"
+    },
+    {
+      "scope": "import",
+      "match": "\\A([ \\t]*+)(from[ \\t]++typing[ \\t]++import\\b[\\s\\S]*?)(?:\\n[ \\t]*+Reversible\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\n)|\\\\\\n[ \\t]*+Reversible\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\\\\\n)|(?<=[\\s(,\\\\])Reversible\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+|,[\\s\\\\]*+Reversible\\b([ \\t]++as[ \\t]++\\w++)?(?=[\\s\\\\)]*+(?:#[^\\n]*+)?\\Z))([\\s\\S]*+)\\Z",
+      "replace": "\\1\\2\\7\\n\\1from collections.abc import Reversible\\3\\4\\5\\6",
+      "note": "from typing import ..., Reversible -> Reversible moves to its own `from collections.abc import Reversible` line"
+    },
+    {
+      "scope": "import",
+      "match": "\\A([ \\t]*+)(from[ \\t]++typing[ \\t]++import\\b[\\s\\S]*?)(?:\\n[ \\t]*+Sized\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\n)|\\\\\\n[ \\t]*+Sized\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\\\\\n)|(?<=[\\s(,\\\\])Sized\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+|,[\\s\\\\]*+Sized\\b([ \\t]++as[ \\t]++\\w++)?(?=[\\s\\\\)]*+(?:#[^\\n]*+)?\\Z))([\\s\\S]*+)\\Z",
+      "replace": "\\1\\2\\7\\n\\1from collections.abc import Sized\\3\\4\\5\\6",
+      "note": "from typing import ..., Sized -> Sized moves to its own `from collections.abc import Sized` line"
+    },
+    {
+      "scope": "import",
+      "match": "\\A([ \\t]*+)(from[ \\t]++typing[ \\t]++import\\b[\\s\\S]*?)(?:\\n[ \\t]*+Container\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\n)|\\\\\\n[ \\t]*+Container\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\\\\\n)|(?<=[\\s(,\\\\])Container\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+|,[\\s\\\\]*+Container\\b([ \\t]++as[ \\t]++\\w++)?(?=[\\s\\\\)]*+(?:#[^\\n]*+)?\\Z))([\\s\\S]*+)\\Z",
+      "replace": "\\1\\2\\7\\n\\1from collections.abc import Container\\3\\4\\5\\6",
+      "note": "from typing import ..., Container -> Container moves to its own `from collections.abc import Container` line"
+    },
+    {
+      "scope": "import",
+      "match": "\\A([ \\t]*+)(from[ \\t]++typing[ \\t]++import\\b[\\s\\S]*?)(?:\\n[ \\t]*+Callable\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\n)|\\\\\\n[ \\t]*+Callable\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\\\\\n)|(?<=[\\s(,\\\\])Callable\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+|,[\\s\\\\]*+Callable\\b([ \\t]++as[ \\t]++\\w++)?(?=[\\s\\\\)]*+(?:#[^\\n]*+)?\\Z))([\\s\\S]*+)\\Z",
+      "replace": "\\1\\2\\7\\n\\1from collections.abc import Callable\\3\\4\\5\\6",
+      "note": "from typing import ..., Callable -> Callable moves to its own `from collections.abc import Callable` line"
+    },
+    {
+      "scope": "import",
+      "match": "\\A([ \\t]*+)(from[ \\t]++typing[ \\t]++import\\b[\\s\\S]*?)(?:\\n[ \\t]*+Collection\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\n)|\\\\\\n[ \\t]*+Collection\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\\\\\n)|(?<=[\\s(,\\\\])Collection\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+|,[\\s\\\\]*+Collection\\b([ \\t]++as[ \\t]++\\w++)?(?=[\\s\\\\)]*+(?:#[^\\n]*+)?\\Z))([\\s\\S]*+)\\Z",
+      "replace": "\\1\\2\\7\\n\\1from collections.abc import Collection\\3\\4\\5\\6",
+      "note": "from typing import ..., Collection -> Collection moves to its own `from collections.abc import Collection` line"
+    },
+    {
+      "scope": "import",
+      "match": "\\A([ \\t]*+)(from[ \\t]++typing[ \\t]++import\\b[\\s\\S]*?)(?:\\n[ \\t]*+MutableSet\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\n)|\\\\\\n[ \\t]*+MutableSet\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\\\\\n)|(?<=[\\s(,\\\\])MutableSet\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+|,[\\s\\\\]*+MutableSet\\b([ \\t]++as[ \\t]++\\w++)?(?=[\\s\\\\)]*+(?:#[^\\n]*+)?\\Z))([\\s\\S]*+)\\Z",
+      "replace": "\\1\\2\\7\\n\\1from collections.abc import MutableSet\\3\\4\\5\\6",
+      "note": "from typing import ..., MutableSet -> MutableSet moves to its own `from collections.abc import MutableSet` line"
+    },
+    {
+      "scope": "import",
+      "match": "\\A([ \\t]*+)(from[ \\t]++typing[ \\t]++import\\b[\\s\\S]*?)(?:\\n[ \\t]*+Mapping\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\n)|\\\\\\n[ \\t]*+Mapping\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\\\\\n)|(?<=[\\s(,\\\\])Mapping\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+|,[\\s\\\\]*+Mapping\\b([ \\t]++as[ \\t]++\\w++)?(?=[\\s\\\\)]*+(?:#[^\\n]*+)?\\Z))([\\s\\S]*+)\\Z",
+      "replace": "\\1\\2\\7\\n\\1from collections.abc import Mapping\\3\\4\\5\\6",
+      "note": "from typing import ..., Mapping -> Mapping moves to its own `from collections.abc import Mapping` line"
+    },
+    {
+      "scope": "import",
+      "match": "\\A([ \\t]*+)(from[ \\t]++typing[ \\t]++import\\b[\\s\\S]*?)(?:\\n[ \\t]*+MutableMapping\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\n)|\\\\\\n[ \\t]*+MutableMapping\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\\\\\n)|(?<=[\\s(,\\\\])MutableMapping\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+|,[\\s\\\\]*+MutableMapping\\b([ \\t]++as[ \\t]++\\w++)?(?=[\\s\\\\)]*+(?:#[^\\n]*+)?\\Z))([\\s\\S]*+)\\Z",
+      "replace": "\\1\\2\\7\\n\\1from collections.abc import MutableMapping\\3\\4\\5\\6",
+      "note": "from typing import ..., MutableMapping -> MutableMapping moves to its own `from collections.abc import MutableMapping` line"
+    },
+    {
+      "scope": "import",
+      "match": "\\A([ \\t]*+)(from[ \\t]++typing[ \\t]++import\\b[\\s\\S]*?)(?:\\n[ \\t]*+MappingView\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\n)|\\\\\\n[ \\t]*+MappingView\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\\\\\n)|(?<=[\\s(,\\\\])MappingView\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+|,[\\s\\\\]*+MappingView\\b([ \\t]++as[ \\t]++\\w++)?(?=[\\s\\\\)]*+(?:#[^\\n]*+)?\\Z))([\\s\\S]*+)\\Z",
+      "replace": "\\1\\2\\7\\n\\1from collections.abc import MappingView\\3\\4\\5\\6",
+      "note": "from typing import ..., MappingView -> MappingView moves to its own `from collections.abc import MappingView` line"
+    },
+    {
+      "scope": "import",
+      "match": "\\A([ \\t]*+)(from[ \\t]++typing[ \\t]++import\\b[\\s\\S]*?)(?:\\n[ \\t]*+KeysView\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\n)|\\\\\\n[ \\t]*+KeysView\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\\\\\n)|(?<=[\\s(,\\\\])KeysView\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+|,[\\s\\\\]*+KeysView\\b([ \\t]++as[ \\t]++\\w++)?(?=[\\s\\\\)]*+(?:#[^\\n]*+)?\\Z))([\\s\\S]*+)\\Z",
+      "replace": "\\1\\2\\7\\n\\1from collections.abc import KeysView\\3\\4\\5\\6",
+      "note": "from typing import ..., KeysView -> KeysView moves to its own `from collections.abc import KeysView` line"
+    },
+    {
+      "scope": "import",
+      "match": "\\A([ \\t]*+)(from[ \\t]++typing[ \\t]++import\\b[\\s\\S]*?)(?:\\n[ \\t]*+ItemsView\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\n)|\\\\\\n[ \\t]*+ItemsView\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\\\\\n)|(?<=[\\s(,\\\\])ItemsView\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+|,[\\s\\\\]*+ItemsView\\b([ \\t]++as[ \\t]++\\w++)?(?=[\\s\\\\)]*+(?:#[^\\n]*+)?\\Z))([\\s\\S]*+)\\Z",
+      "replace": "\\1\\2\\7\\n\\1from collections.abc import ItemsView\\3\\4\\5\\6",
+      "note": "from typing import ..., ItemsView -> ItemsView moves to its own `from collections.abc import ItemsView` line"
+    },
+    {
+      "scope": "import",
+      "match": "\\A([ \\t]*+)(from[ \\t]++typing[ \\t]++import\\b[\\s\\S]*?)(?:\\n[ \\t]*+ValuesView\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\n)|\\\\\\n[ \\t]*+ValuesView\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\\\\\n)|(?<=[\\s(,\\\\])ValuesView\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+|,[\\s\\\\]*+ValuesView\\b([ \\t]++as[ \\t]++\\w++)?(?=[\\s\\\\)]*+(?:#[^\\n]*+)?\\Z))([\\s\\S]*+)\\Z",
+      "replace": "\\1\\2\\7\\n\\1from collections.abc import ValuesView\\3\\4\\5\\6",
+      "note": "from typing import ..., ValuesView -> ValuesView moves to its own `from collections.abc import ValuesView` line"
+    },
+    {
+      "scope": "import",
+      "match": "\\A([ \\t]*+)(from[ \\t]++typing[ \\t]++import\\b[\\s\\S]*?)(?:\\n[ \\t]*+Sequence\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\n)|\\\\\\n[ \\t]*+Sequence\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\\\\\n)|(?<=[\\s(,\\\\])Sequence\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+|,[\\s\\\\]*+Sequence\\b([ \\t]++as[ \\t]++\\w++)?(?=[\\s\\\\)]*+(?:#[^\\n]*+)?\\Z))([\\s\\S]*+)\\Z",
+      "replace": "\\1\\2\\7\\n\\1from collections.abc import Sequence\\3\\4\\5\\6",
+      "note": "from typing import ..., Sequence -> Sequence moves to its own `from collections.abc import Sequence` line"
+    },
+    {
+      "scope": "import",
+      "match": "\\A([ \\t]*+)(from[ \\t]++typing[ \\t]++import\\b[\\s\\S]*?)(?:\\n[ \\t]*+MutableSequence\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\n)|\\\\\\n[ \\t]*+MutableSequence\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+(?=\\\\\\n)|(?<=[\\s(,\\\\])MutableSequence\\b([ \\t]++as[ \\t]++\\w++)?[ \\t]*+,[ \\t]*+|,[\\s\\\\]*+MutableSequence\\b([ \\t]++as[ \\t]++\\w++)?(?=[\\s\\\\)]*+(?:#[^\\n]*+)?\\Z))([\\s\\S]*+)\\Z",
+      "replace": "\\1\\2\\7\\n\\1from collections.abc import MutableSequence\\3\\4\\5\\6",
+      "note": "from typing import ..., MutableSequence -> MutableSequence moves to its own `from collections.abc import MutableSequence` line"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "\\A(?![\\s\\S]*?^[ \\t]*+import[ \\t]++collections\\.abc[ \\t]*+$)(?=[\\s\\S]*?(?<![\\w.])collections\\.abc\\.)([\\s\\S]*?^[ \\t]*+)import[ \\t]++collections[ \\t]*+$",
+      "replace": "\\1import collections.abc",
+      "note": "import collections (also the one the planner adds for the rewritten names) -> import collections.abc"
+    },
+    {
+      "scope": "file",
+      "file_match": "\\.py$",
+      "match": "\\A(?![\\s\\S]*?^[ \\t]*+import[ \\t]++collections\\.abc[ \\t]*+$)(?=[\\s\\S]*?(?<![\\w.])collections\\.abc\\.)([\\s\\S]*?^([ \\t]*+)import[ \\t]++typing[ \\t]*+$)",
+      "replace": "\\1\\n\\2import collections.abc",
+      "note": "add `import collections.abc` after `import typing` once the file uses collections.abc.*"
+    }
+  ],
+  "queries": [
+    "typing.Mapping annotation of a read-only dict argument",
+    "from typing import Iterable, Iterator, Callable",
+    "typing.Callable[[int], str] callback type",
+    "typing.Sequence and typing.MutableMapping in function signatures",
+    "typing.Generator return annotation of a generator function",
+    "import typing collection abstract base class aliases"
+  ]
+}

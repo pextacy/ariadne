@@ -1,0 +1,174 @@
+{
+  "id": "stdlib-removed-functions",
+  "title": "Replace standard-library functions removed in Python 3.8-3.13",
+  "description": "Module-level standard-library functions and aliases that newer Pythons removed (AttributeError or ImportError at run time), each with an exact replacement: cgi.escape(s) -> html.escape(s, quote=False) (one-argument calls; cgi.escape(s, True) escaped \" but not ' and is left for review); inspect.getargspec(f) -> inspect.getfullargspec(f) when only .args/.varargs/.defaults or [0]-[3] is read (.keywords -> .varkw); base64.encodestring/decodestring -> encodebytes/decodebytes; logging.warn( -> logging.warning(; threading.currentThread()/activeCount() -> current_thread()/active_count(); locale.format( -> locale.format_string(; pipes.quote -> shlex.quote; configparser.SafeConfigParser -> ConfigParser (`from configparser import SafeConfigParser` -> `ConfigParser as SafeConfigParser`); xml.etree.cElementTree imports -> xml.etree.ElementTree. `import cgi`/`import pipes` become `import html`/`import shlex` (the old import stays while the file still uses the module, e.g. cgi.FieldStorage). No rule (sites left for review with a manual recipe): platform.linux_distribution()/platform.dist() (removed in 3.8: use the `distro` package, or platform.freedesktop_os_release()['ID'/'VERSION_ID'] on 3.10+); ssl.wrap_socket (removed in 3.12: ctx = ssl.create_default_context() for clients or ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER) + load_cert_chain for servers, then ctx.wrap_socket(sock, server_hostname=host); the old call did not verify certificates, so the secure replacement can reject peers that used to connect); ssl.match_hostname (use check_hostname=True on the context); inspect.formatargspec (-> str(inspect.signature(f))); time.clock (-> time.perf_counter for wall time or time.process_time for CPU time, it meant CPU time on Unix and wall time on Windows); fractions.gcd (-> math.gcd, which always returns a non-negative value while fractions.gcd took the sign of its second argument); @asyncio.coroutine generator coroutines (-> async def); `from cgi import escape` (defaults differ, rewrite the calls). Not in source_api because every `import os`/`import sys` would become a site: sys.setcheckinterval (-> sys.setswitchinterval, seconds instead of bytecodes) and os.errno (-> import errno). SEMANTIC DIFFERENCES: (1) inspect.getfullargspec does not raise ValueError for functions with keyword-only arguments or annotations, which getargspec did; tuple unpacking of the result into 4 names is left for review because FullArgSpec has 7 fields. (2) locale.format accepted only a single %-specifier and raised ValueError otherwise; format_string formats the whole string. (3) SafeConfigParser emitted a DeprecationWarning; behaviour is otherwise identical.",
+  "source_api": [
+    "cgi.escape",
+    "inspect.getargspec",
+    "base64.encodestring",
+    "base64.decodestring",
+    "logging.warn",
+    "threading.currentThread",
+    "threading.activeCount",
+    "locale.format",
+    "pipes.quote",
+    "configparser.SafeConfigParser",
+    "xml.etree.cElementTree",
+    "platform.linux_distribution",
+    "platform.dist",
+    "ssl.wrap_socket",
+    "ssl.match_hostname",
+    "inspect.formatargspec",
+    "time.clock",
+    "fractions.gcd",
+    "asyncio.coroutine"
+  ],
+  "target_api": [
+    "html.escape",
+    "inspect.getfullargspec",
+    "base64.encodebytes",
+    "base64.decodebytes",
+    "logging.warning",
+    "threading.current_thread",
+    "threading.active_count",
+    "locale.format_string",
+    "shlex.quote",
+    "configparser.ConfigParser",
+    "xml.etree.ElementTree",
+    "distro.linux_distribution",
+    "distro.linux_distribution_info",
+    "ssl.SSLContext.wrap_socket",
+    "ssl.SSLContext.check_hostname",
+    "inspect.signature",
+    "time.perf_counter",
+    "math.gcd",
+    "asyncio.iscoroutinefunction"
+  ],
+  "rules": [
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])cgi\\.escape\\(([^(),\\n]*)\\)",
+      "replace": "html.escape(\\1, quote=False)",
+      "note": "cgi.escape(s) -> html.escape(s, quote=False) (cgi.escape left quotes alone; removed in 3.8)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])inspect\\.getargspec\\(([^()\\n]*)\\)(?=\\.(?:args|varargs|defaults)\\b|\\[[0-3]\\])",
+      "replace": "inspect.getfullargspec(\\1)",
+      "note": "inspect.getargspec(f).args/.varargs/.defaults/[0-3] -> inspect.getfullargspec(f) (same fields/positions)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])inspect\\.getargspec\\(([^()\\n]*)\\)\\.keywords\\b",
+      "replace": "inspect.getfullargspec(\\1).varkw",
+      "note": "inspect.getargspec(f).keywords -> inspect.getfullargspec(f).varkw"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])base64\\.encodestring\\(",
+      "replace": "base64.encodebytes(",
+      "note": "base64.encodestring -> base64.encodebytes"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])base64\\.decodestring\\(",
+      "replace": "base64.decodebytes(",
+      "note": "base64.decodestring -> base64.decodebytes"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])logging\\.warn\\(",
+      "replace": "logging.warning(",
+      "note": "logging.warn( -> logging.warning( (removed in 3.13)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])threading\\.currentThread\\(\\)",
+      "replace": "threading.current_thread()",
+      "note": "threading.currentThread() -> threading.current_thread()"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])threading\\.activeCount\\(\\)",
+      "replace": "threading.active_count()",
+      "note": "threading.activeCount() -> threading.active_count()"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])locale\\.format\\(",
+      "replace": "locale.format_string(",
+      "note": "locale.format( -> locale.format_string( (removed in 3.12; same arguments)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])pipes\\.quote\\(",
+      "replace": "shlex.quote(",
+      "note": "pipes.quote -> shlex.quote (pipes was removed in 3.13)"
+    },
+    {
+      "scope": "line",
+      "match": "(?<![\\w.])configparser\\.SafeConfigParser\\b",
+      "replace": "configparser.ConfigParser",
+      "note": "configparser.SafeConfigParser -> configparser.ConfigParser (alias removed in 3.12)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)import[ \\t]+cgi[ \\t]*$",
+      "replace": "\\1import html",
+      "note": "import cgi -> import html (kept next to it while the file still uses cgi; cgi was removed in 3.13)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)import[ \\t]+pipes[ \\t]*$",
+      "replace": "\\1import shlex",
+      "note": "import pipes -> import shlex (kept next to it while the file still uses pipes)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from[ \\t]+)pipes([ \\t]+import[ \\t]+quote\\b(?:[ \\t]+as[ \\t]+\\w+)?[ \\t]*)$",
+      "replace": "\\1shlex\\2",
+      "note": "from pipes import quote -> from shlex import quote"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+configparser\\s+import\\b[^;]*?)(?<![\\w.])SafeConfigParser\\b(?!\\s+as\\b)",
+      "replace": "\\1ConfigParser as SafeConfigParser",
+      "note": "from configparser import SafeConfigParser -> import ConfigParser as SafeConfigParser (the old name stays bound, so its usages keep working)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from\\s+configparser\\s+import\\b[^;]*?)(?<![\\w.])SafeConfigParser(\\s+as\\s+\\w+)",
+      "replace": "\\1ConfigParser\\2",
+      "note": "from configparser import SafeConfigParser as x -> import ConfigParser as x"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*import[ \\t]+xml\\.etree\\.)cElementTree(\\b[ \\t]+as[ \\t]+\\w+[ \\t]*)$",
+      "replace": "\\1ElementTree\\2",
+      "note": "import xml.etree.cElementTree as ET -> import xml.etree.ElementTree as ET (removed in 3.9)"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from[ \\t]+xml\\.etree[ \\t]+import[ \\t]+)cElementTree\\b",
+      "replace": "\\1ElementTree",
+      "note": "from xml.etree import cElementTree -> from xml.etree import ElementTree"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*from[ \\t]+xml\\.etree\\.)cElementTree(\\b[ \\t]+import\\b)",
+      "replace": "\\1ElementTree\\2",
+      "note": "from xml.etree.cElementTree import X -> from xml.etree.ElementTree import X"
+    }
+  ],
+  "queries": [
+    "cgi.escape(text) HTML escaping",
+    "inspect.getargspec(func) argument names",
+    "base64.encodestring / decodestring",
+    "logging.warn module level warning",
+    "platform.linux_distribution() detect the Linux distribution",
+    "ssl.wrap_socket(sock) TLS socket",
+    "threading.currentThread().getName()",
+    "import xml.etree.cElementTree as ET",
+    "pipes.quote shell quoting"
+  ]
+}

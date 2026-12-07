@@ -1,0 +1,273 @@
+{
+  "id": "requests-to-httpx",
+  "title": "Migrate HTTP client from requests to httpx",
+  "description": "Replace the synchronous requests library with httpx. Module-level helpers (requests.get/post/put/delete/patch/head/options/request) become the httpx functions of the same name, requests.Session becomes httpx.Client, and requests exceptions map to their httpx equivalents (RequestException -> HTTPError, Timeout -> TimeoutException, ConnectionError -> ConnectError, HTTPError -> HTTPStatusError). The allow_redirects= keyword becomes follow_redirects=. httpx does not follow redirects by default, while requests does for every verb except HEAD; call sites that relied on the default may need follow_redirects=True. Session.mount/HTTPAdapter retry setups have no one-line equivalent (httpx uses transports) and must be reviewed by hand.",
+  "source_api": [
+    "requests.get",
+    "requests.post",
+    "requests.put",
+    "requests.delete",
+    "requests.patch",
+    "requests.head",
+    "requests.options",
+    "requests.request",
+    "requests.Session",
+    "requests.session",
+    "requests.Response",
+    "requests.exceptions.RequestException",
+    "requests.RequestException",
+    "requests.exceptions.Timeout",
+    "requests.Timeout",
+    "requests.exceptions.ConnectTimeout",
+    "requests.ConnectTimeout",
+    "requests.exceptions.ReadTimeout",
+    "requests.ReadTimeout",
+    "requests.exceptions.ConnectionError",
+    "requests.ConnectionError",
+    "requests.exceptions.HTTPError",
+    "requests.HTTPError",
+    "requests.exceptions.TooManyRedirects",
+    "requests.TooManyRedirects"
+  ],
+  "target_api": [
+    "httpx.get",
+    "httpx.post",
+    "httpx.put",
+    "httpx.delete",
+    "httpx.patch",
+    "httpx.head",
+    "httpx.options",
+    "httpx.request",
+    "httpx.Client",
+    "httpx.Client",
+    "httpx.Response",
+    "httpx.HTTPError",
+    "httpx.HTTPError",
+    "httpx.TimeoutException",
+    "httpx.TimeoutException",
+    "httpx.ConnectTimeout",
+    "httpx.ConnectTimeout",
+    "httpx.ReadTimeout",
+    "httpx.ReadTimeout",
+    "httpx.ConnectError",
+    "httpx.ConnectError",
+    "httpx.HTTPStatusError",
+    "httpx.HTTPStatusError",
+    "httpx.TooManyRedirects",
+    "httpx.TooManyRedirects"
+  ],
+  "rules": [
+    {
+      "scope": "keep",
+      "file_match": "^\\s*(?:import\\s+zeep\\b|from\\s+zeep(?:\\.[\\w.]+)?\\s+import\\b)",
+      "note": "the file hands its session to zeep, whose transports accept only a requests.Session; it must stay on requests"
+    },
+    {
+      "scope": "line",
+      "match": "\\brequests\\.(get|post|put|delete|patch|head|options|request)\\(",
+      "replace": "httpx.\\1(",
+      "note": "requests.<verb>( -> httpx.<verb>("
+    },
+    {
+      "scope": "line",
+      "match": "\\((\\s*[\\w.]+\\s+or\\s+)requests(\\s*)\\)\\.(get|post|put|delete|patch|head|options|request)\\(",
+      "replace": "(\\1httpx\\2).\\3(",
+      "note": "(session or requests).<verb>( -> (session or httpx).<verb>("
+    },
+    {
+      "scope": "line",
+      "match": "\\brequests\\.[Ss]ession\\b",
+      "replace": "httpx.Client",
+      "note": "requests.Session -> httpx.Client"
+    },
+    {
+      "scope": "line",
+      "match": "\\brequests\\.Response\\b",
+      "replace": "httpx.Response",
+      "note": "requests.Response -> httpx.Response"
+    },
+    {
+      "scope": "line",
+      "match": "\\brequests\\.(?:exceptions\\.)?HTTPError\\b",
+      "replace": "httpx.HTTPStatusError",
+      "note": "requests HTTPError (raise_for_status) -> httpx.HTTPStatusError"
+    },
+    {
+      "scope": "line",
+      "match": "\\brequests\\.(?:exceptions\\.)?RequestException\\b",
+      "replace": "httpx.HTTPError",
+      "note": "requests RequestException (base class) -> httpx.HTTPError"
+    },
+    {
+      "scope": "line",
+      "match": "\\brequests\\.(?:exceptions\\.)?Timeout\\b",
+      "replace": "httpx.TimeoutException",
+      "note": "requests Timeout -> httpx.TimeoutException"
+    },
+    {
+      "scope": "line",
+      "match": "\\brequests\\.(?:exceptions\\.)?ConnectionError\\b",
+      "replace": "httpx.ConnectError",
+      "note": "requests ConnectionError -> httpx.ConnectError"
+    },
+    {
+      "scope": "line",
+      "match": "\\brequests\\.(?:exceptions\\.)?(ConnectTimeout|ReadTimeout|TooManyRedirects)\\b",
+      "replace": "httpx.\\1",
+      "note": "requests <name> -> httpx.<name> (same name)"
+    },
+    {
+      "scope": "line",
+      "match": "\\ballow_redirects(\\s*)=",
+      "replace": "follow_redirects\\1=",
+      "note": "allow_redirects= -> follow_redirects="
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*)([\"'])requests((?:\\s*\\[[^\\]]*\\])?(?:\\s*(?:===?|[<>!~]=|[<>])\\s*[\\w.*]+(?:\\s*,\\s*(?:===?|[<>!~]=|[<>])\\s*[\\w.*]+)*)?)\\2([ \\t]*,?)([ \\t]*(?:#.*)?)$",
+      "replace": "\\1\\2requests\\3\\2\\4\\5\n\\1\\2httpx>=0.27\\2\\4",
+      "note": "quoted dependency pin (pyproject/setup.py): add \"httpx>=0.27\" next to requests, which stays declared while any code still imports it"
+    },
+    {
+      "scope": "line",
+      "match": "^(\\s*)requests((?:\\s*\\[[^\\]]*\\])?(?:\\s*(?:===?|[<>!~]=|[<>])\\s*[\\w.*]+(?:\\s*,\\s*(?:===?|[<>!~]=|[<>])\\s*[\\w.*]+)*)?)([ \\t]*(?:#.*)?)$",
+      "replace": "\\1requests\\2\\3\n\\1httpx>=0.27",
+      "note": "requirements.txt pin: add httpx>=0.27 next to requests, which stays declared while any code still imports it"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+requests(?:\\.exceptions)?\\s+import\\b[\\s\\S]*?)(?<![\\w.])HTTPError(\\s+as\\s+\\w+)",
+      "replace": "\\1HTTPStatusError\\2",
+      "note": "from requests import HTTPError as X -> from httpx import HTTPStatusError as X"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+requests(?:\\.exceptions)?\\s+import\\b[\\s\\S]*?)(?<![\\w.])HTTPError\\b(?!\\s+as\\b)",
+      "replace": "\\1HTTPStatusError as HTTPError",
+      "note": "from requests import HTTPError -> from httpx import HTTPStatusError as HTTPError"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+requests(?:\\.exceptions)?\\s+import\\b[\\s\\S]*?)(?<![\\w.])RequestException(\\s+as\\s+\\w+)",
+      "replace": "\\1HTTPError\\2",
+      "note": "from requests import RequestException as X -> from httpx import HTTPError as X"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+requests(?:\\.exceptions)?\\s+import\\b[\\s\\S]*?)(?<![\\w.])RequestException\\b(?!\\s+as\\b)",
+      "replace": "\\1HTTPError as RequestException",
+      "note": "from requests import RequestException -> from httpx import HTTPError as RequestException"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+requests(?:\\.exceptions)?\\s+import\\b[\\s\\S]*?)(?<![\\w.])Timeout(\\s+as\\s+\\w+)",
+      "replace": "\\1TimeoutException\\2",
+      "note": "from requests import Timeout as X -> from httpx import TimeoutException as X"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+requests(?:\\.exceptions)?\\s+import\\b[\\s\\S]*?)(?<![\\w.])Timeout\\b(?!\\s+as\\b)",
+      "replace": "\\1TimeoutException as Timeout",
+      "note": "from requests import Timeout -> from httpx import TimeoutException as Timeout"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+requests(?:\\.exceptions)?\\s+import\\b[\\s\\S]*?)(?<![\\w.])ConnectionError(\\s+as\\s+\\w+)",
+      "replace": "\\1ConnectError\\2",
+      "note": "from requests import ConnectionError as X -> from httpx import ConnectError as X"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+requests(?:\\.exceptions)?\\s+import\\b[\\s\\S]*?)(?<![\\w.])ConnectionError\\b(?!\\s+as\\b)",
+      "replace": "\\1ConnectError as ConnectionError",
+      "note": "from requests import ConnectionError -> from httpx import ConnectError as ConnectionError"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+requests\\s+import\\b[\\s\\S]*?)(?<![\\w.])Session(\\s+as\\s+\\w+)",
+      "replace": "\\1Client\\2",
+      "note": "from requests import Session as X -> from httpx import Client as X"
+    },
+    {
+      "scope": "import",
+      "match": "(from\\s+requests\\s+import\\b[\\s\\S]*?)(?<![\\w.])Session\\b(?!\\s+as\\b)",
+      "replace": "\\1Client as Session",
+      "note": "from requests import Session -> from httpx import Client as Session"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)from\\s+requests(?:\\.exceptions)?(\\s+import\\b)",
+      "replace": "\\1from httpx\\2",
+      "note": "from requests[.exceptions] import -> from httpx import"
+    },
+    {
+      "scope": "import",
+      "match": "^(\\s*)import\\s+requests\\b(?!\\.)",
+      "replace": "\\1import httpx",
+      "note": "import requests -> import httpx"
+    },
+    {
+      "scope": "file",
+      "file_match": "(^|/)tests?/[^/]*\\.py$|(^|/)test_[^/]*\\.py$",
+      "match": "^(\\s*)import responses[ \\t]*$",
+      "replace": "\\1import respx",
+      "note": "test mocks: responses only intercepts requests; respx intercepts httpx"
+    },
+    {
+      "scope": "file",
+      "file_match": "(^|/)tests?/[^/]*\\.py$|(^|/)test_[^/]*\\.py$",
+      "match": "@responses\\.activate\\b",
+      "replace": "@respx.mock",
+      "note": "@responses.activate -> @respx.mock (the global respx router, which like responses does not assert that every mock was called)"
+    },
+    {
+      "scope": "file",
+      "file_match": "(^|/)tests?/[^/]*\\.py$|(^|/)test_[^/]*\\.py$",
+      "match": "responses\\.add\\(\\s*responses\\.(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS),\\s*re\\.compile\\((r?'[^'\\n]*'|r?\\\"[^\\\"\\n]*\\\")\\),\\s*body=([^\\n]*?),\\s*status=([\\w.]+),?\\s*\\)",
+      "replace": "respx.route(method='\\1', url__regex=\\2).mock(return_value=httpx.Response(\\4, content=\\3))",
+      "note": "responses.add(METHOD, re.compile(url), body=..., status=...) -> respx route with a regex URL"
+    },
+    {
+      "scope": "file",
+      "file_match": "(^|/)tests?/[^/]*\\.py$|(^|/)test_[^/]*\\.py$",
+      "match": "responses\\.add\\(\\s*responses\\.(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS),\\s*re\\.compile\\((r?'[^'\\n]*'|r?\\\"[^\\\"\\n]*\\\")\\),\\s*json=([^\\n]*?),\\s*status=([\\w.]+),?\\s*\\)",
+      "replace": "respx.route(method='\\1', url__regex=\\2).mock(return_value=httpx.Response(\\4, json=\\3))",
+      "note": "responses.add(METHOD, re.compile(url), json=..., status=...) -> respx route with a regex URL"
+    },
+    {
+      "scope": "file",
+      "file_match": "(^|/)tests?/[^/]*\\.py$|(^|/)test_[^/]*\\.py$",
+      "match": "responses\\.add\\(\\s*responses\\.(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS),\\s*([^\\n,()]+?),\\s*json=([^\\n]*?),\\s*status=([\\w.]+),?\\s*\\)",
+      "replace": "respx.route(method='\\1', url=\\2).mock(return_value=httpx.Response(\\4, json=\\3))",
+      "note": "responses.add(METHOD, url, json=..., status=...) -> respx route"
+    },
+    {
+      "scope": "file",
+      "file_match": "(^|/)tests?/[^/]*\\.py$|(^|/)test_[^/]*\\.py$",
+      "match": "responses\\.add\\(\\s*responses\\.(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS),\\s*([^\\n,()]+?),\\s*body=([^\\n]*?),\\s*status=([\\w.]+),?\\s*\\)",
+      "replace": "respx.route(method='\\1', url=\\2).mock(return_value=httpx.Response(\\4, content=\\3))",
+      "note": "responses.add(METHOD, url, body=..., status=...) -> respx route"
+    },
+    {
+      "scope": "file",
+      "file_match": "(^|/)tests?/[^/]*\\.py$|(^|/)test_[^/]*\\.py$",
+      "match": "\\bresponses\\.calls\\b",
+      "replace": "respx.calls",
+      "note": "responses.calls -> respx.calls"
+    }
+  ],
+  "queries": [
+    "HTTP request made with the requests library",
+    "requests.get call with params, headers and timeout",
+    "requests.post sending json or form data",
+    "requests.Session reused for connection pooling, headers or auth",
+    "session.get / session.post on a requests Session object",
+    "except requests.exceptions.RequestException error handling",
+    "catching requests Timeout or ConnectionError and retrying",
+    "response.raise_for_status() and HTTPError handling",
+    "allow_redirects=False on an HTTP call",
+    "HTTPAdapter and Retry mounted on a session",
+    "import requests",
+    "requests listed as a dependency in requirements.txt, setup.py or pyproject.toml"
+  ]
+}

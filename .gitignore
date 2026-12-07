@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.eggs/
+
+# Virtual environments
+.venv/
+.venv-sie/
+venv/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Secrets (never committed; see docs/CLAUDE.md rule 3)
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+
+# Ariadne run outputs and index caches (runs/.index lives here too).
+# Share a run with `ariadne redact` or `ariadne bundle` instead.
+runs/
+
+# Target repo clones and their venvs (TARGET.json stays tracked)
+workspace/targets/
+workspace/venvs/
+
+# Local editor / OS / Claude Code state
+.claude/
+.DS_Store
+.idea/
+.vscode/

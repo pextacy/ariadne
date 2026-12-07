@@ -1,0 +1,4642 @@
+{
+  "spec": "simplejson-to-json",
+  "repo": "workspace/targets/libcloud",
+  "run": null,
+  "n_source_api": 11,
+  "files_scanned": 682,
+  "files_with_residue": 49,
+  "parse_errors": [],
+  "counts": {
+    "total": 296,
+    "expected": 0,
+    "unexpected": 296,
+    "unexpected_failing": 296,
+    "absent_expected": 0,
+    "by_category": {
+      "code": 197,
+      "test": 99,
+      "string": 0,
+      "comment": 0
+    },
+    "unexpected_by_category": {
+      "code": 197,
+      "test": 99,
+      "string": 0,
+      "comment": 0
+    },
+    "by_kind": {
+      "attribute": 1,
+      "call": 246,
+      "import-alias": 49
+    },
+    "by_symbol": {
+      "simplejson.dumps": 152,
+      "simplejson.loads": 94,
+      "simplejson": 49,
+      "simplejson.JSONDecodeError": 1
+    }
+  },
+  "fail_on": [
+    "code",
+    "string",
+    "test"
+  ],
+  "ignore_kinds": [
+    "string-mention"
+  ],
+  "ok": false,
+  "files": {
+    "libcloud/common/aws.py": {
+      "unexpected": 2
+    },
+    "libcloud/common/azure_arm.py": {
+      "unexpected": 2
+    },
+    "libcloud/common/brightbox.py": {
+      "unexpected": 4
+    },
+    "libcloud/common/google.py": {
+      "unexpected": 9
+    },
+    "libcloud/common/gridscale.py": {
+      "unexpected": 2
+    },
+    "libcloud/common/openstack.py": {
+      "unexpected": 2
+    },
+    "libcloud/common/openstack_identity.py": {
+      "unexpected": 17
+    },
+    "libcloud/common/ovh.py": {
+      "unexpected": 3
+    },
+    "libcloud/compute/drivers/cloudsigma.py": {
+      "unexpected": 2
+    },
+    "libcloud/compute/drivers/ecs.py": {
+      "unexpected": 2
+    },
+    "libcloud/compute/drivers/linode.py": {
+      "unexpected": 13
+    },
+    "libcloud/compute/drivers/openstack.py": {
+      "unexpected": 9
+    },
+    "libcloud/compute/drivers/rimuhosting.py": {
+      "unexpected": 3
+    },
+    "libcloud/compute/drivers/scaleway.py": {
+      "unexpected": 7
+    },
+    "libcloud/compute/drivers/vpsnet.py": {
+      "unexpected": 2
+    },
+    "libcloud/container/drivers/docker.py": {
+      "unexpected": 9
+    },
+    "libcloud/container/drivers/ecs.py": {
+      "unexpected": 17
+    },
+    "libcloud/container/drivers/lxd.py": {
+      "unexpected": 15
+    },
+    "libcloud/container/drivers/rancher.py": {
+      "unexpected": 4
+    },
+    "libcloud/dns/drivers/buddyns.py": {
+      "unexpected": 2
+    },
+    "libcloud/dns/drivers/dnsimple.py": {
+      "unexpected": 4
+    },
+    "libcloud/dns/drivers/godaddy.py": {
+      "unexpected": 4
+    },
+    "libcloud/dns/drivers/linode.py": {
+      "unexpected": 5
+    },
+    "libcloud/dns/drivers/liquidweb.py": {
+      "unexpected": 9
+    },
+    "libcloud/dns/drivers/luadns.py": {
+      "unexpected": 3
+    },
+    "libcloud/dns/drivers/nsone.py": {
+      "unexpected": 4
+    },
+    "libcloud/dns/drivers/pointdns.py": {
+      "unexpected": 9
+    },
+    "libcloud/loadbalancer/drivers/gce.py": {
+      "unexpected": 1
+    },
+    "libcloud/loadbalancer/drivers/rackspace.py": {
+      "unexpected": 15
+    },
+    "libcloud/loadbalancer/drivers/slb.py": {
+      "unexpected": 3
+    },
+    "libcloud/pricing.py": {
+      "unexpected": 4
+    },
+    "libcloud/storage/drivers/backblaze_b2.py": {
+      "unexpected": 2
+    },
+    "libcloud/storage/drivers/cloudfiles.py": {
+      "unexpected": 4
+    },
+    "libcloud/storage/drivers/nimbus.py": {
+      "unexpected": 1
+    },
+    "libcloud/test/common/test_cloudstack.py": {
+      "unexpected": 2
+    },
+    "libcloud/test/common/test_google.py": {
+      "unexpected": 7
+    },
+    "libcloud/test/common/test_openstack_identity.py": {
+      "unexpected": 17
+    },
+    "libcloud/test/compute/test_brightbox.py": {
+      "unexpected": 10
+    },
+    "libcloud/test/compute/test_cloudscale.py": {
+      "unexpected": 1
+    },
+    "libcloud/test/compute/test_cloudsigma_v2_0.py": {
+      "unexpected": 2
+    },
+    "libcloud/test/compute/test_cloudstack.py": {
+      "unexpected": 2
+    },
+    "libcloud/test/compute/test_digitalocean_v2.py": {
+      "unexpected": 1
+    },
+    "libcloud/test/compute/test_ktucloud.py": {
+      "unexpected": 2
+    },
+    "libcloud/test/compute/test_openstack.py": {
+      "unexpected": 7
+    },
+    "libcloud/test/compute/test_scaleway.py": {
+      "unexpected": 1
+    },
+    "libcloud/test/compute/test_vultr.py": {
+      "unexpected": 1
+    },
+    "libcloud/test/loadbalancer/test_cloudstack.py": {
+      "unexpected": 2
+    },
+    "libcloud/test/loadbalancer/test_rackspace.py": {
+      "unexpected": 44
+    },
+    "libcloud/utils/loggingconnection.py": {
+      "unexpected": 3
+    }
+  },
+  "unexpected": [
+    {
+      "path": "libcloud/pricing.py",
+      "line": 26,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        26,
+        26
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/pricing.py",
+      "line": 29,
+      "col": 26,
+      "kind": "attribute",
+      "category": "code",
+      "symbol": "simplejson.JSONDecodeError",
+      "text": "JSONDecodeError = json.JSONDecodeError",
+      "span": [
+        29,
+        29
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/pricing.py",
+      "line": 119,
+      "col": 19,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "pricing_data = json.loads(content)",
+      "span": [
+        119,
+        119
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/pricing.py",
+      "line": 350,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "data = json.loads(body)",
+      "span": [
+        350,
+        350
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/aws.py",
+      "line": 30,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        30,
+        30
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/aws.py",
+      "line": 477,
+      "col": 19,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "response = json.loads(self.body)",
+      "span": [
+        477,
+        477
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/azure_arm.py",
+      "line": 17,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        17,
+        17
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/azure_arm.py",
+      "line": 184,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "return json.dumps(data)",
+      "span": [
+        184,
+        184
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/brightbox.py",
+      "line": 21,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        21,
+        21
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/brightbox.py",
+      "line": 59,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "body = json.dumps({\"client_id\": self.user_id, \"grant_type\": \"none\"})",
+      "span": [
+        59,
+        59
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/brightbox.py",
+      "line": 79,
+      "col": 19,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "return json.loads(response.read())[\"access_token\"]",
+      "span": [
+        79,
+        79
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/brightbox.py",
+      "line": 96,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "return json.dumps(data)",
+      "span": [
+        96,
+        96
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/google.py",
+      "line": 85,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        85,
+        85
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/google.py",
+      "line": 246,
+      "col": 19,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "body = json.loads(self.body)",
+      "span": [
+        246,
+        246
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/google.py",
+      "line": 583,
+      "col": 26,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "key_content = json.loads(key_content)",
+      "span": [
+        583,
+        583
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/google.py",
+      "line": 618,
+      "col": 48,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "header_enc = base64.urlsafe_b64encode(b(json.dumps(header)))",
+      "span": [
+        618,
+        618
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/google.py",
+      "line": 628,
+      "col": 51,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "claim_set_enc = base64.urlsafe_b64encode(b(json.dumps(claim_set)))",
+      "span": [
+        628,
+        628
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/google.py",
+      "line": 667,
+      "col": 21,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "token_info = json.loads(token_info)",
+      "span": [
+        667,
+        667
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/google.py",
+      "line": 812,
+      "col": 20,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "token = json.loads(data)",
+      "span": [
+        812,
+        812
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/google.py",
+      "line": 829,
+      "col": 19,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps(self.token)",
+      "span": [
+        829,
+        829
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/google.py",
+      "line": 920,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "return json.dumps(data)",
+      "span": [
+        920,
+        920
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/gridscale.py",
+      "line": 21,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        21,
+        21
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/gridscale.py",
+      "line": 67,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "return json.dumps(data)",
+      "span": [
+        67,
+        67
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/openstack.py",
+      "line": 35,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        35,
+        35
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/openstack.py",
+      "line": 454,
+      "col": 23,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "return json.loads(self.body)",
+      "span": [
+        454,
+        454
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/openstack_identity.py",
+      "line": 30,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        30,
+        30
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/openstack_identity.py",
+      "line": 671,
+      "col": 23,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "data = json.loads(self.body)",
+      "span": [
+        671,
+        671
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/openstack_identity.py",
+      "line": 1021,
+      "col": 18,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "reqbody = json.dumps({\"credentials\": {\"username\": self.user_id, \"key\": self.key}})",
+      "span": [
+        1021,
+        1021
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/openstack_identity.py",
+      "line": 1032,
+      "col": 23,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "body = json.loads(resp.body)",
+      "span": [
+        1032,
+        1032
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/openstack_identity.py",
+      "line": 1088,
+      "col": 18,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "reqbody = json.dumps(data)",
+      "span": [
+        1088,
+        1088
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/openstack_identity.py",
+      "line": 1098,
+      "col": 18,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "reqbody = json.dumps(data)",
+      "span": [
+        1098,
+        1098
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/openstack_identity.py",
+      "line": 1225,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps(data)",
+      "span": [
+        1225,
+        1225
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/openstack_identity.py",
+      "line": 1461,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps({\"user\": data})",
+      "span": [
+        1461,
+        1461
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/openstack_identity.py",
+      "line": 1480,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps({\"user\": data})",
+      "span": [
+        1480,
+        1480
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/openstack_identity.py",
+      "line": 1499,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps({\"user\": data})",
+      "span": [
+        1499,
+        1499
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/openstack_identity.py",
+      "line": 1574,
+      "col": 23,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "body = json.loads(response.body)",
+      "span": [
+        1574,
+        1574
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/openstack_identity.py",
+      "line": 1774,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps(data)",
+      "span": [
+        1774,
+        1774
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/openstack_identity.py",
+      "line": 1840,
+      "col": 23,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "body = json.loads(response.body)",
+      "span": [
+        1840,
+        1840
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/openstack_identity.py",
+      "line": 1923,
+      "col": 18,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "reqbody = json.dumps(data)",
+      "span": [
+        1923,
+        1923
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/openstack_identity.py",
+      "line": 1931,
+      "col": 18,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "reqbody = json.dumps(data)",
+      "span": [
+        1931,
+        1931
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/openstack_identity.py",
+      "line": 1945,
+      "col": 23,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "body = json.loads(response.body)",
+      "span": [
+        1945,
+        1945
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/openstack_identity.py",
+      "line": 1970,
+      "col": 23,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "body = json.loads(response.body)",
+      "span": [
+        1970,
+        1970
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/ovh.py",
+      "line": 27,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        27,
+        27
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/ovh.py",
+      "line": 99,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps({\"accessRules\": DEFAULT_ACCESS_RULES, \"redirection\": \"http://ovh.com\"})",
+      "span": [
+        99,
+        99
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/common/ovh.py",
+      "line": 174,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps(data) if data else None",
+      "span": [
+        174,
+        174
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/cloudsigma.py",
+      "line": 45,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        45,
+        45
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/cloudsigma.py",
+      "line": 1087,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps(data)",
+      "span": [
+        1087,
+        1087
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/ecs.py",
+      "line": 21,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        21,
+        21
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/ecs.py",
+      "line": 1458,
+      "col": 19,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "return json.dumps(value)",
+      "span": [
+        1458,
+        1458
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/linode.py",
+      "line": 53,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        53,
+        53
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/linode.py",
+      "line": 167,
+      "col": 40,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "\"/v4/profile/sshkeys\", data=json.dumps(attr), method=\"POST\"",
+      "span": [
+        166,
+        168
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/linode.py",
+      "line": 379,
+      "col": 41,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "\"/v4/linode/instances\", data=json.dumps(attr), method=\"POST\"",
+      "span": [
+        378,
+        380
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/linode.py",
+      "line": 528,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps(attr),",
+      "span": [
+        526,
+        530
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/linode.py",
+      "line": 627,
+      "col": 32,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "\"/v4/volumes\", data=json.dumps(attr), method=\"POST\"",
+      "span": [
+        626,
+        628
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/linode.py",
+      "line": 668,
+      "col": 54,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "\"/v4/volumes/%s/attach\" % volume.id, data=json.dumps(attr), method=\"POST\"",
+      "span": [
+        667,
+        669
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/linode.py",
+      "line": 725,
+      "col": 54,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "\"/v4/volumes/%s/resize\" % volume.id, data=json.dumps(attr), method=\"POST\"",
+      "span": [
+        724,
+        726
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/linode.py",
+      "line": 746,
+      "col": 53,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "\"/v4/volumes/%s/clone\" % volume.id, data=json.dumps(attr), method=\"POST\"",
+      "span": [
+        745,
+        747
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/linode.py",
+      "line": 810,
+      "col": 31,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "\"/v4/images\", data=json.dumps(attr), method=\"POST\"",
+      "span": [
+        809,
+        811
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/linode.py",
+      "line": 883,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps(attr),",
+      "span": [
+        881,
+        885
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/linode.py",
+      "line": 911,
+      "col": 46,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "\"/v4/networking/ipv4/share\", data=json.dumps(attr), method=\"POST\"",
+      "span": [
+        910,
+        912
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/linode.py",
+      "line": 945,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps(attr),",
+      "span": [
+        943,
+        947
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/linode.py",
+      "line": 969,
+      "col": 54,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "\"/v4/linode/instances/%s\" % node.id, data=json.dumps(attr), method=\"PUT\"",
+      "span": [
+        968,
+        970
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/openstack.py",
+      "line": 56,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        56,
+        56
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/openstack.py",
+      "line": 1412,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "return json.dumps(data)",
+      "span": [
+        1412,
+        1412
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/openstack.py",
+      "line": 2621,
+      "col": 23,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "password = json.loads(resp.body)[\"adminPass\"]",
+      "span": [
+        2621,
+        2621
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/openstack.py",
+      "line": 2807,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "return json.dumps(data)",
+      "span": [
+        2807,
+        2807
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/openstack.py",
+      "line": 2816,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "return json.dumps(data)",
+      "span": [
+        2816,
+        2816
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/openstack.py",
+      "line": 2825,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "return json.dumps(data)",
+      "span": [
+        2825,
+        2825
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/openstack.py",
+      "line": 2834,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "return json.dumps(data)",
+      "span": [
+        2834,
+        2834
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/openstack.py",
+      "line": 2843,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "return json.dumps(data)",
+      "span": [
+        2843,
+        2843
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/openstack.py",
+      "line": 2852,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "return json.dumps(data)",
+      "span": [
+        2852,
+        2852
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/rimuhosting.py",
+      "line": 20,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        20,
+        20
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/rimuhosting.py",
+      "line": 214,
+      "col": 42,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "self.connection.request(uri, data=json.dumps(data), method=\"PUT\")",
+      "span": [
+        214,
+        214
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/rimuhosting.py",
+      "line": 327,
+      "col": 51,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "\"/orders/new-vps\", method=\"POST\", data=json.dumps({\"new-vps\": data})",
+      "span": [
+        326,
+        328
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/scaleway.py",
+      "line": 39,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        39,
+        39
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/scaleway.py",
+      "line": 302,
+      "col": 28,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "\"/images\", data=json.dumps(data), region=region, method=\"POST\"",
+      "span": [
+        301,
+        303
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/scaleway.py",
+      "line": 469,
+      "col": 29,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "\"/servers\", data=json.dumps(data), region=region, method=\"POST\"",
+      "span": [
+        468,
+        470
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/scaleway.py",
+      "line": 484,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps({\"action\": action}),",
+      "span": [
+        481,
+        486
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/scaleway.py",
+      "line": 602,
+      "col": 44,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "\"/volumes\", region=region, data=json.dumps(data), method=\"POST\"",
+      "span": [
+        601,
+        603
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/scaleway.py",
+      "line": 631,
+      "col": 46,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "\"/snapshots\", region=region, data=json.dumps(data), method=\"POST\"",
+      "span": [
+        630,
+        632
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/scaleway.py",
+      "line": 739,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps(data),",
+      "span": [
+        735,
+        740
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/vpsnet.py",
+      "line": 29,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        29,
+        29
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/compute/drivers/vpsnet.py",
+      "line": 168,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps(request),",
+      "span": [
+        166,
+        171
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/docker.py",
+      "line": 30,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        30,
+        30
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/docker.py",
+      "line": 65,
+      "col": 24,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "json.loads(chunk)",
+      "span": [
+        64,
+        67
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/docker.py",
+      "line": 69,
+      "col": 27,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "body = json.loads(self.body)",
+      "span": [
+        69,
+        69
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/docker.py",
+      "line": 289,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps(payload)",
+      "span": [
+        289,
+        289
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/docker.py",
+      "line": 470,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps(payload)",
+      "span": [
+        470,
+        470
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/docker.py",
+      "line": 493,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps(payload)",
+      "span": [
+        493,
+        493
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/docker.py",
+      "line": 540,
+      "col": 19,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps(payload)",
+      "span": [
+        540,
+        540
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/docker.py",
+      "line": 580,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps({\"t\": 10})",
+      "span": [
+        580,
+        580
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/docker.py",
+      "line": 658,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps(payload)",
+      "span": [
+        658,
+        658
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/ecs.py",
+      "line": 17,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        17,
+        17
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/ecs.py",
+      "line": 93,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps(request),",
+      "span": [
+        90,
+        95
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/ecs.py",
+      "line": 112,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps({}),",
+      "span": [
+        109,
+        114
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/ecs.py",
+      "line": 119,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps(request),",
+      "span": [
+        116,
+        121
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/ecs.py",
+      "line": 140,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps(request),",
+      "span": [
+        137,
+        142
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/ecs.py",
+      "line": 156,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps(request),",
+      "span": [
+        153,
+        158
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/ecs.py",
+      "line": 181,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps(request),",
+      "span": [
+        178,
+        183
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/ecs.py",
+      "line": 244,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps(data),",
+      "span": [
+        241,
+        246
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/ecs.py",
+      "line": 299,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps(request),",
+      "span": [
+        296,
+        301
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/ecs.py",
+      "line": 348,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps(request),",
+      "span": [
+        345,
+        350
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/ecs.py",
+      "line": 369,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps(describe_request),",
+      "span": [
+        366,
+        371
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/ecs.py",
+      "line": 409,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps(request),",
+      "span": [
+        406,
+        411
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/ecs.py",
+      "line": 429,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps(request),",
+      "span": [
+        426,
+        431
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/ecs.py",
+      "line": 451,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps(request),",
+      "span": [
+        448,
+        453
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/ecs.py",
+      "line": 470,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps(request),",
+      "span": [
+        467,
+        472
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/ecs.py",
+      "line": 504,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps(request),",
+      "span": [
+        501,
+        506
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/ecs.py",
+      "line": 523,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps(request),",
+      "span": [
+        520,
+        525
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/lxd.py",
+      "line": 31,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        31,
+        31
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/lxd.py",
+      "line": 287,
+      "col": 24,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "json.loads(chunk)",
+      "span": [
+        286,
+        289
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/lxd.py",
+      "line": 291,
+      "col": 27,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "body = json.loads(self.body)",
+      "span": [
+        291,
+        291
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/lxd.py",
+      "line": 567,
+      "col": 25,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "parameters = json.loads(parameters)",
+      "span": [
+        567,
+        567
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/lxd.py",
+      "line": 912,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps(input)",
+      "span": [
+        912,
+        912
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/lxd.py",
+      "line": 1068,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "config = json.dumps(config)",
+      "span": [
+        1068,
+        1068
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/lxd.py",
+      "line": 1093,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "config = json.loads(config)",
+      "span": [
+        1093,
+        1093
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/lxd.py",
+      "line": 1255,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps(definition)",
+      "span": [
+        1255,
+        1255
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/lxd.py",
+      "line": 1395,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps(definition)",
+      "span": [
+        1395,
+        1395
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/lxd.py",
+      "line": 1423,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps(config)",
+      "span": [
+        1423,
+        1423
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/lxd.py",
+      "line": 1462,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps(definition)",
+      "span": [
+        1462,
+        1462
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/lxd.py",
+      "line": 1561,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps(kwargs)",
+      "span": [
+        1561,
+        1561
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/lxd.py",
+      "line": 1647,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps(data)",
+      "span": [
+        1647,
+        1647
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/lxd.py",
+      "line": 1778,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps(data)",
+      "span": [
+        1778,
+        1778
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/lxd.py",
+      "line": 1928,
+      "col": 21,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "error_dict = json.loads(error.message)",
+      "span": [
+        1928,
+        1928
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/rancher.py",
+      "line": 25,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        25,
+        25
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/rancher.py",
+      "line": 220,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps({k: v for (k, v) in payload.items() if v is not None})",
+      "span": [
+        220,
+        220
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/rancher.py",
+      "line": 422,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps({k: v for (k, v) in service_payload.items() if v is not None})",
+      "span": [
+        422,
+        422
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/container/drivers/rancher.py",
+      "line": 569,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps(config)",
+      "span": [
+        569,
+        569
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/buddyns.py",
+      "line": 20,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        20,
+        20
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/buddyns.py",
+      "line": 93,
+      "col": 20,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "post_data = json.dumps(data)",
+      "span": [
+        93,
+        93
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/dnsimple.py",
+      "line": 22,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        22,
+        22
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/dnsimple.py",
+      "line": 134,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "r_data = json.dumps({\"domain\": r_json})",
+      "span": [
+        134,
+        134
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/dnsimple.py",
+      "line": 166,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "r_data = json.dumps({\"record\": r_json})",
+      "span": [
+        166,
+        166
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/dnsimple.py",
+      "line": 201,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "r_data = json.dumps({\"record\": r_json})",
+      "span": [
+        201,
+        201
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/godaddy.py",
+      "line": 18,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        18,
+        18
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/godaddy.py",
+      "line": 59,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "data = json.loads(self.body)",
+      "span": [
+        59,
+        59
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/godaddy.py",
+      "line": 211,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps([new_record]),",
+      "span": [
+        208,
+        212
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/godaddy.py",
+      "line": 253,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps([new_record]),",
+      "span": [
+        250,
+        254
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/linode.py",
+      "line": 32,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        32,
+        32
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/linode.py",
+      "line": 195,
+      "col": 59,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = self.connection.request(\"/v4/domains\", data=json.dumps(attr), method=\"POST\").object",
+      "span": [
+        195,
+        195
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/linode.py",
+      "line": 234,
+      "col": 53,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "\"/v4/domains/%s/records\" % zone.id, data=json.dumps(attr), method=\"POST\"",
+      "span": [
+        233,
+        235
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/linode.py",
+      "line": 276,
+      "col": 45,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "\"/v4/domains/%s\" % zone.id, data=json.dumps(attr), method=\"PUT\"",
+      "span": [
+        275,
+        277
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/linode.py",
+      "line": 323,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps(attr),",
+      "span": [
+        321,
+        325
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/liquidweb.py",
+      "line": 20,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        20,
+        20
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/liquidweb.py",
+      "line": 87,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps({\"params\": {\"zone_id\": zone.id}})",
+      "span": [
+        87,
+        87
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/liquidweb.py",
+      "line": 104,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps({\"params\": {\"id\": zone_id}})",
+      "span": [
+        104,
+        104
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/liquidweb.py",
+      "line": 130,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps({\"params\": {\"id\": record_id}})",
+      "span": [
+        130,
+        130
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/liquidweb.py",
+      "line": 171,
+      "col": 19,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps(data)",
+      "span": [
+        171,
+        171
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/liquidweb.py",
+      "line": 220,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps(to_post)",
+      "span": [
+        220,
+        220
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/liquidweb.py",
+      "line": 263,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "j_data = json.dumps(to_post)",
+      "span": [
+        263,
+        263
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/liquidweb.py",
+      "line": 287,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps({\"params\": {\"id\": zone.id}})",
+      "span": [
+        287,
+        287
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/liquidweb.py",
+      "line": 308,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps({\"params\": {\"id\": record.id}})",
+      "span": [
+        308,
+        308
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/luadns.py",
+      "line": 17,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        17,
+        17
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/luadns.py",
+      "line": 137,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps({\"name\": domain})",
+      "span": [
+        137,
+        137
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/luadns.py",
+      "line": 241,
+      "col": 15,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps(to_post)",
+      "span": [
+        241,
+        241
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/nsone.py",
+      "line": 17,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        17,
+        17
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/nsone.py",
+      "line": 107,
+      "col": 20,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "post_data = json.dumps(raw_data)",
+      "span": [
+        107,
+        107
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/nsone.py",
+      "line": 232,
+      "col": 20,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "post_data = json.dumps(raw_data)",
+      "span": [
+        232,
+        232
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/nsone.py",
+      "line": 267,
+      "col": 20,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "post_data = json.dumps(raw_data)",
+      "span": [
+        267,
+        267
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/pointdns.py",
+      "line": 22,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        22,
+        22
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/pointdns.py",
+      "line": 251,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "r_data = json.dumps({\"zone\": r_json})",
+      "span": [
+        251,
+        251
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/pointdns.py",
+      "line": 286,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "r_data = json.dumps({\"zone_record\": r_json})",
+      "span": [
+        286,
+        286
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/pointdns.py",
+      "line": 320,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "r_data = json.dumps({\"zone\": r_json})",
+      "span": [
+        320,
+        320
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/pointdns.py",
+      "line": 360,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "r_data = json.dumps({\"zone_record\": r_json})",
+      "span": [
+        360,
+        360
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/pointdns.py",
+      "line": 470,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "r_data = json.dumps({\"zone_redirect\": r_json})",
+      "span": [
+        470,
+        470
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/pointdns.py",
+      "line": 494,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "r_data = json.dumps({\"zone_mail_redirect\": r_json})",
+      "span": [
+        494,
+        494
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/pointdns.py",
+      "line": 592,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "r_data = json.dumps({\"zone_redirect\": r_json})",
+      "span": [
+        592,
+        592
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/dns/drivers/pointdns.py",
+      "line": 627,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "r_data = json.dumps({\"zone_redirect\": r_json})",
+      "span": [
+        627,
+        627
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/loadbalancer/drivers/gce.py",
+      "line": 17,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        17,
+        17
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/loadbalancer/drivers/rackspace.py",
+      "line": 29,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        29,
+        29
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/loadbalancer/drivers/rackspace.py",
+      "line": 475,
+      "col": 50,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "\"/loadbalancers\", method=\"POST\", data=json.dumps(balancer_object)",
+      "span": [
+        474,
+        476
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/loadbalancer/drivers/rackspace.py",
+      "line": 522,
+      "col": 64,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "resp = self.connection.request(uri, method=\"POST\", data=json.dumps(member_object))",
+      "span": [
+        522,
+        522
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/loadbalancer/drivers/rackspace.py",
+      "line": 540,
+      "col": 64,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "resp = self.connection.request(uri, method=\"POST\", data=json.dumps(member_objects))",
+      "span": [
+        540,
+        540
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/loadbalancer/drivers/rackspace.py",
+      "line": 605,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps(attrs),",
+      "span": [
+        602,
+        606
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/loadbalancer/drivers/rackspace.py",
+      "line": 619,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps(attrs),",
+      "span": [
+        616,
+        620
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/loadbalancer/drivers/rackspace.py",
+      "line": 686,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps(self._kwargs_to_mutable_member_attrs(**kwargs)),",
+      "span": [
+        683,
+        687
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/loadbalancer/drivers/rackspace.py",
+      "line": 778,
+      "col": 36,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "uri, method=\"PUT\", data=json.dumps(health_monitor._to_dict())",
+      "span": [
+        777,
+        779
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/loadbalancer/drivers/rackspace.py",
+      "line": 859,
+      "col": 36,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "uri, method=\"PUT\", data=json.dumps(connection_throttle._to_dict())",
+      "span": [
+        858,
+        860
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/loadbalancer/drivers/rackspace.py",
+      "line": 930,
+      "col": 36,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "uri, method=\"PUT\", data=json.dumps({\"connectionLogging\": {\"enabled\": True}})",
+      "span": [
+        929,
+        931
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/loadbalancer/drivers/rackspace.py",
+      "line": 968,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps({\"connectionLogging\": {\"enabled\": False}}),",
+      "span": [
+        965,
+        969
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/loadbalancer/drivers/rackspace.py",
+      "line": 1006,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps({\"sessionPersistence\": {\"persistenceType\": \"HTTP_COOKIE\"}}),",
+      "span": [
+        1003,
+        1007
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/loadbalancer/drivers/rackspace.py",
+      "line": 1083,
+      "col": 36,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "uri, method=\"PUT\", data=json.dumps({\"errorpage\": {\"content\": page_content}})",
+      "span": [
+        1082,
+        1084
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/loadbalancer/drivers/rackspace.py",
+      "line": 1171,
+      "col": 37,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "uri, method=\"POST\", data=json.dumps({\"networkItem\": rule._to_dict()})",
+      "span": [
+        1170,
+        1172
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/loadbalancer/drivers/rackspace.py",
+      "line": 1243,
+      "col": 17,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data=json.dumps({\"accessList\": [rule._to_dict() for rule in rules]}),",
+      "span": [
+        1240,
+        1244
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/loadbalancer/drivers/slb.py",
+      "line": 19,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        19,
+        19
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/loadbalancer/drivers/slb.py",
+      "line": 843,
+      "col": 19,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "return json.dumps(servers)",
+      "span": [
+        843,
+        843
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/loadbalancer/drivers/slb.py",
+      "line": 883,
+      "col": 19,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "return json.dumps(value)",
+      "span": [
+        883,
+        883
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/storage/drivers/backblaze_b2.py",
+      "line": 33,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        33,
+        33
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/storage/drivers/backblaze_b2.py",
+      "line": 212,
+      "col": 19,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "data = json.dumps(data)",
+      "span": [
+        212,
+        212
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/storage/drivers/cloudfiles.py",
+      "line": 40,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        40,
+        40
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/storage/drivers/cloudfiles.py",
+      "line": 78,
+      "col": 23,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "data = json.loads(self.body)",
+      "span": [
+        78,
+        78
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/storage/drivers/cloudfiles.py",
+      "line": 308,
+      "col": 43,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "return self._to_container_list(json.loads(response.body))",
+      "span": [
+        308,
+        308
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/storage/drivers/cloudfiles.py",
+      "line": 848,
+      "col": 47,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "objects = self._to_object_list(json.loads(response.body), container)",
+      "span": [
+        848,
+        848
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/storage/drivers/nimbus.py",
+      "line": 26,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        26,
+        26
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_cloudstack.py",
+      "line": 25,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "test",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        25,
+        25
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_cloudstack.py",
+      "line": 123,
+      "col": 24,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.dumps",
+      "text": "return (status, json.dumps(result), {}, response)",
+      "span": [
+        123,
+        123
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_google.py",
+      "line": 47,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "test",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        47,
+        47
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_google.py",
+      "line": 64,
+      "col": 14,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "KEY_STR = json.loads(f.read())[\"private_key\"]",
+      "span": [
+        64,
+        64
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_google.py",
+      "line": 98,
+      "col": 18,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "PEM_KEY_STR = json.loads(f.read())[\"private_key\"]",
+      "span": [
+        98,
+        98
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_google.py",
+      "line": 102,
+      "col": 15,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "JSON_KEY = json.loads(JSON_KEY_STR)",
+      "span": [
+        102,
+        102
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_google.py",
+      "line": 564,
+      "col": 19,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.dumps",
+      "text": "body = json.dumps(STUB_IA_TOKEN)",
+      "span": [
+        564,
+        564
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_google.py",
+      "line": 566,
+      "col": 19,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.dumps",
+      "text": "body = json.dumps(STUB_REFRESH_TOKEN)",
+      "span": [
+        566,
+        566
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_google.py",
+      "line": 568,
+      "col": 19,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.dumps",
+      "text": "body = json.dumps(STUB_TOKEN)",
+      "span": [
+        568,
+        568
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_openstack_identity.py",
+      "line": 44,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "test",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        44,
+        44
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_openstack_identity.py",
+      "line": 812,
+      "col": 15,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "data = json.loads(data)",
+      "span": [
+        812,
+        812
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_openstack_identity.py",
+      "line": 831,
+      "col": 15,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "data = json.loads(data)",
+      "span": [
+        831,
+        831
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_openstack_identity.py",
+      "line": 848,
+      "col": 15,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "data = json.loads(data)",
+      "span": [
+        848,
+        848
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_openstack_identity.py",
+      "line": 867,
+      "col": 15,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "data = json.loads(data)",
+      "span": [
+        867,
+        867
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_openstack_identity.py",
+      "line": 881,
+      "col": 15,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "data = json.loads(data)",
+      "span": [
+        881,
+        881
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_openstack_identity.py",
+      "line": 894,
+      "col": 15,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "data = json.loads(data)",
+      "span": [
+        894,
+        894
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_openstack_identity.py",
+      "line": 918,
+      "col": 15,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "data = json.loads(data)",
+      "span": [
+        918,
+        918
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_openstack_identity.py",
+      "line": 1042,
+      "col": 19,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "body = json.loads(ComputeFileFixtures(\"openstack\").load(\"_v3__auth.json\"))",
+      "span": [
+        1042,
+        1042
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_openstack_identity.py",
+      "line": 1048,
+      "col": 16,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.dumps",
+      "text": "json.dumps(body),",
+      "span": [
+        1046,
+        1051
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_openstack_identity.py",
+      "line": 1054,
+      "col": 19,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "data = json.loads(body)",
+      "span": [
+        1054,
+        1054
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_openstack_identity.py",
+      "line": 1248,
+      "col": 19,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.dumps",
+      "text": "body = json.dumps(",
+      "span": [
+        1248,
+        1255
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_openstack_identity.py",
+      "line": 1267,
+      "col": 19,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.dumps",
+      "text": "body = json.dumps(",
+      "span": [
+        1267,
+        1274
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_openstack_identity.py",
+      "line": 1288,
+      "col": 19,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "data = json.loads(body)",
+      "span": [
+        1288,
+        1288
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_openstack_identity.py",
+      "line": 1310,
+      "col": 19,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.dumps",
+      "text": "body = json.dumps({\"projects\": [{\"id\": \"project_id\"}]})",
+      "span": [
+        1310,
+        1310
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_openstack_identity.py",
+      "line": 1335,
+      "col": 19,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "data = json.loads(body)",
+      "span": [
+        1335,
+        1335
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/common/test_openstack_identity.py",
+      "line": 1348,
+      "col": 19,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.dumps",
+      "text": "body = json.dumps({\"tenant\": [{\"name\": \"tenant_name\"}]})",
+      "span": [
+        1348,
+        1348
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_brightbox.py",
+      "line": 29,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "test",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        29,
+        29
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_brightbox.py",
+      "line": 270,
+      "col": 19,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "body = json.loads(body)",
+      "span": [
+        270,
+        270
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_brightbox.py",
+      "line": 279,
+      "col": 23,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "node = json.loads(self.fixtures.load(\"create_server_gb1_b.json\"))",
+      "span": [
+        279,
+        279
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_brightbox.py",
+      "line": 281,
+      "col": 23,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "node = json.loads(self.fixtures.load(\"create_server_gb1_a.json\"))",
+      "span": [
+        281,
+        281
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_brightbox.py",
+      "line": 287,
+      "col": 56,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.dumps",
+      "text": "return self.test_response(httplib.ACCEPTED, json.dumps(node))",
+      "span": [
+        287,
+        287
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_brightbox.py",
+      "line": 313,
+      "col": 23,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "body = json.loads(body)",
+      "span": [
+        313,
+        313
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_brightbox.py",
+      "line": 315,
+      "col": 19,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "node = json.loads(self.fixtures.load(\"create_cloud_ip.json\"))",
+      "span": [
+        315,
+        315
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_brightbox.py",
+      "line": 319,
+      "col": 56,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.dumps",
+      "text": "return self.test_response(httplib.ACCEPTED, json.dumps(node))",
+      "span": [
+        319,
+        319
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_brightbox.py",
+      "line": 325,
+      "col": 19,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "body = json.loads(body)",
+      "span": [
+        325,
+        325
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_brightbox.py",
+      "line": 336,
+      "col": 19,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "body = json.loads(body)",
+      "span": [
+        336,
+        336
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_cloudscale.py",
+      "line": 25,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "test",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        25,
+        25
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_cloudsigma_v2_0.py",
+      "line": 30,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "test",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        30,
+        30
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_cloudsigma_v2_0.py",
+      "line": 553,
+      "col": 21,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "parsed = json.loads(body)",
+      "span": [
+        553,
+        553
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_cloudstack.py",
+      "line": 36,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "test",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        36,
+        36
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_cloudstack.py",
+      "line": 1275,
+      "col": 21,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "return body, json.loads(body)",
+      "span": [
+        1275,
+        1275
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_digitalocean_v2.py",
+      "line": 38,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "test",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        38,
+        38
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_ktucloud.py",
+      "line": 26,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "test",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        26,
+        26
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_ktucloud.py",
+      "line": 92,
+      "col": 21,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "return body, json.loads(body)",
+      "span": [
+        92,
+        92
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_openstack.py",
+      "line": 68,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "test",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        68,
+        68
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_openstack.py",
+      "line": 2726,
+      "col": 28,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "if \"createImage\" in json.loads(body):",
+      "span": [
+        2726,
+        2726
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_openstack.py",
+      "line": 2735,
+      "col": 25,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "elif \"rescue\" in json.loads(body):",
+      "span": [
+        2735,
+        2735
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_openstack.py",
+      "line": 2749,
+      "col": 28,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "if \"rebuild\" not in json.loads(body):",
+      "span": [
+        2749,
+        2749
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_openstack.py",
+      "line": 2851,
+      "col": 29,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "self.assertEqual(json.loads(body)[\"server\"][\"personality\"], personality)",
+      "span": [
+        2851,
+        2851
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_openstack.py",
+      "line": 3098,
+      "col": 23,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "body = json.loads(body)",
+      "span": [
+        3098,
+        3098
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_openstack.py",
+      "line": 3285,
+      "col": 23,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "body = json.loads(body)",
+      "span": [
+        3285,
+        3285
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_scaleway.py",
+      "line": 29,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "test",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        29,
+        29
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/compute/test_vultr.py",
+      "line": 27,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "test",
+      "symbol": "simplejson",
+      "text": "import simplejson as json  # pylint: disable=unused-import",
+      "span": [
+        27,
+        27
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_cloudstack.py",
+      "line": 27,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "test",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        27,
+        27
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_cloudstack.py",
+      "line": 106,
+      "col": 21,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "return body, json.loads(body)",
+      "span": [
+        106,
+        106
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 35,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "test",
+      "symbol": "simplejson",
+      "text": "import simplejson as json",
+      "span": [
+        35,
+        35
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 651,
+      "col": 29,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "error_page_fixture = json.loads(fixtures.load(\"error_page_default.json\"))",
+      "span": [
+        651,
+        651
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 976,
+      "col": 24,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "json_body = json.loads(body)",
+      "span": [
+        976,
+        976
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 992,
+      "col": 29,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "balancers_json = json.loads(balancers)",
+      "span": [
+        992,
+        992
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1027,
+      "col": 24,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "json_body = json.loads(body)",
+      "span": [
+        1027,
+        1027
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1040,
+      "col": 25,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "json_nodes = json.loads(nodes)",
+      "span": [
+        1040,
+        1040
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1062,
+      "col": 24,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "json_body = json.loads(body)",
+      "span": [
+        1062,
+        1062
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1084,
+      "col": 24,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "json_body = json.loads(body)",
+      "span": [
+        1084,
+        1084
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1101,
+      "col": 24,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "json_body = json.loads(body)",
+      "span": [
+        1101,
+        1101
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1125,
+      "col": 24,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "json_body = json.loads(body)",
+      "span": [
+        1125,
+        1125
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1143,
+      "col": 24,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "json_body = json.loads(body)",
+      "span": [
+        1143,
+        1143
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1215,
+      "col": 24,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "json_body = json.loads(body)",
+      "span": [
+        1215,
+        1215
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1228,
+      "col": 24,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "json_body = json.loads(body)",
+      "span": [
+        1228,
+        1228
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1241,
+      "col": 24,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "json_body = json.loads(body)",
+      "span": [
+        1241,
+        1241
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1251,
+      "col": 24,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "json_body = json.loads(body)",
+      "span": [
+        1251,
+        1251
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1278,
+      "col": 24,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "json_body = json.loads(body)",
+      "span": [
+        1278,
+        1278
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1311,
+      "col": 24,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "json_body = json.loads(body)",
+      "span": [
+        1311,
+        1311
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1324,
+      "col": 24,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "json_body = json.loads(body)",
+      "span": [
+        1324,
+        1324
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1327,
+      "col": 27,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.dumps",
+      "text": "updated_body = json.dumps(json_body)",
+      "span": [
+        1327,
+        1327
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1335,
+      "col": 27,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "fixture_json = json.loads(self.fixtures.load(fixture))",
+      "span": [
+        1335,
+        1335
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1347,
+      "col": 24,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "json_body = json.loads(body)",
+      "span": [
+        1347,
+        1347
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1375,
+      "col": 24,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "json_body = json.loads(body)",
+      "span": [
+        1375,
+        1375
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1392,
+      "col": 24,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "json_body = json.loads(body)",
+      "span": [
+        1392,
+        1392
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1396,
+      "col": 28,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "response_body = json.loads(self.fixtures.load(\"v1_slug_loadbalancers_3xxx.json\"))",
+      "span": [
+        1396,
+        1396
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1401,
+      "col": 16,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.dumps",
+      "text": "json.dumps(response_body),",
+      "span": [
+        1399,
+        1404
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1410,
+      "col": 24,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "json_body = json.loads(body)",
+      "span": [
+        1410,
+        1410
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1414,
+      "col": 28,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "response_body = json.loads(self.fixtures.load(\"v1_slug_loadbalancers_3xxx.json\"))",
+      "span": [
+        1414,
+        1414
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1419,
+      "col": 16,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.dumps",
+      "text": "json.dumps(response_body),",
+      "span": [
+        1417,
+        1422
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1428,
+      "col": 24,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "json_body = json.loads(body)",
+      "span": [
+        1428,
+        1428
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1432,
+      "col": 28,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "response_body = json.loads(self.fixtures.load(\"v1_slug_loadbalancers_3xxx.json\"))",
+      "span": [
+        1432,
+        1432
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1437,
+      "col": 16,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.dumps",
+      "text": "json.dumps(response_body),",
+      "span": [
+        1435,
+        1440
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1446,
+      "col": 24,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "json_body = json.loads(body)",
+      "span": [
+        1446,
+        1446
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1450,
+      "col": 28,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "response_body = json.loads(self.fixtures.load(\"v1_slug_loadbalancers_3xxx.json\"))",
+      "span": [
+        1450,
+        1450
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1455,
+      "col": 16,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.dumps",
+      "text": "json.dumps(response_body),",
+      "span": [
+        1453,
+        1458
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1470,
+      "col": 24,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "json_body = json.loads(body)",
+      "span": [
+        1470,
+        1470
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1474,
+      "col": 28,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "response_body = json.loads(self.fixtures.load(\"v1_slug_loadbalancers_3xxx.json\"))",
+      "span": [
+        1474,
+        1474
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1479,
+      "col": 16,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.dumps",
+      "text": "json.dumps(response_body),",
+      "span": [
+        1477,
+        1482
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1488,
+      "col": 24,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "json_body = json.loads(body)",
+      "span": [
+        1488,
+        1488
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1492,
+      "col": 28,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "response_body = json.loads(self.fixtures.load(\"v1_slug_loadbalancers_3xxx.json\"))",
+      "span": [
+        1492,
+        1492
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1497,
+      "col": 16,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.dumps",
+      "text": "json.dumps(response_body),",
+      "span": [
+        1495,
+        1500
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1506,
+      "col": 24,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "json_body = json.loads(body)",
+      "span": [
+        1506,
+        1506
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1510,
+      "col": 28,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "response_body = json.loads(self.fixtures.load(\"v1_slug_loadbalancers_3xxx.json\"))",
+      "span": [
+        1510,
+        1510
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1515,
+      "col": 16,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.dumps",
+      "text": "json.dumps(response_body),",
+      "span": [
+        1513,
+        1518
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/test/loadbalancer/test_rackspace.py",
+      "line": 1541,
+      "col": 24,
+      "kind": "call",
+      "category": "test",
+      "symbol": "simplejson.loads",
+      "text": "json_body = json.loads(body)",
+      "span": [
+        1541,
+        1541
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/utils/loggingconnection.py",
+      "line": 27,
+      "col": 4,
+      "kind": "import-alias",
+      "category": "code",
+      "symbol": "simplejson",
+      "text": "import simplejson as json  # type: ignore",
+      "span": [
+        27,
+        27
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/utils/loggingconnection.py",
+      "line": 67,
+      "col": 23,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.loads",
+      "text": "body = json.loads(ensure_string(body))",
+      "span": [
+        67,
+        67
+      ],
+      "reason": "no run given",
+      "fails": true
+    },
+    {
+      "path": "libcloud/utils/loggingconnection.py",
+      "line": 68,
+      "col": 23,
+      "kind": "call",
+      "category": "code",
+      "symbol": "simplejson.dumps",
+      "text": "body = json.dumps(body, sort_keys=True, indent=4)",
+      "span": [
+        68,
+        68
+      ],
+      "reason": "no run given",
+      "fails": true
+    }
+  ],
+  "expected": [],
+  "absent_expected": [],
+  "truncated": false
+}
